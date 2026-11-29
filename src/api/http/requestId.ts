@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 
 // Every request carries an `X-Request-ID`. The DaaS backend and the auth
 // service write it into each of their log lines (and the DaaS backend passes
@@ -12,7 +12,7 @@ const fallbackId = () => `${Date.now().toString(36)}-${Math.random().toString(36
 // crypto.randomUUID only exists in secure contexts (https, localhost).
 export const newRequestId = () => globalThis.crypto?.randomUUID?.() ?? fallbackId();
 
-export const addRequestId = (config) => {
+export const addRequestId = (config: InternalAxiosRequestConfig) => {
   if (!config.headers.has(REQUEST_ID_HEADER)) {
     config.headers.set(REQUEST_ID_HEADER, newRequestId());
   }
@@ -20,7 +20,7 @@ export const addRequestId = (config) => {
 };
 
 // Adds the header to every request of `client` (an axios instance).
-export const withRequestId = (client) => {
+export const withRequestId = (client: AxiosInstance) => {
   client.interceptors.request.use(addRequestId);
   return client;
 };

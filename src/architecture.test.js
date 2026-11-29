@@ -13,7 +13,7 @@ const sourceFiles = (dir) =>
   readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
     if (statSync(full).isDirectory()) return name === 'assets' ? [] : sourceFiles(full);
-    return /\.(js|jsx)$/.test(name) && !name.endsWith('.test.js') && !name.endsWith('.test.jsx') ? [full] : [];
+    return /\.(js|jsx|ts|tsx)$/.test(name) && !/\.test\.(js|jsx|ts|tsx)$/.test(name) ? [full] : [];
   });
 
 const importsOf = (file) =>

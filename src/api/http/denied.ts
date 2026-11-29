@@ -5,12 +5,15 @@
 // else. A 401 is only seen here after the client's session refresh, so it is
 // not an expired login.
 
+import type { RequestFailure } from '../types';
+
 const DENIED_STATUS = [401, 403];
 
-export const isPermissionDenied = (error) => DENIED_STATUS.includes(error?.response?.status);
+export const isPermissionDenied = (error?: RequestFailure | null) =>
+  DENIED_STATUS.includes(error?.response?.status ?? 0);
 
 // What a request wanted to do, as the suffix of a `denied-action-*` translation.
-const ACTION_BY_PATH = {
+const ACTION_BY_PATH: Record<string, string> = {
   '/monitoring/dashboard_info': 'dashboard',
   '/monitoring/get_quota': 'quota',
   '/phases/object_list': 'objects',
@@ -29,7 +32,7 @@ const ACTION_BY_PATH = {
   '/phases/environment_finalize': 'finalize-environment',
 };
 
-const ACTION_BY_PREFIX = [
+const ACTION_BY_PREFIX: [string, string][] = [
   ['/monitoring/get_monitor_info', 'monitoring'],
   ['/viewer/', 'open-connection'],
   ['/phases/cfg_', 'edit-environment'],
@@ -42,7 +45,7 @@ const ACTION_BY_PREFIX = [
 ];
 
 // Path of the request, without host and query ('' when unknown).
-export const requestPath = (error) => {
+export const requestPath = (error?: RequestFailure | null): string => {
   const url = error?.config?.url;
   if (!url) {
     return '';
@@ -51,7 +54,7 @@ export const requestPath = (error) => {
 };
 
 // A field of the request body; axios may keep it as an object, FormData or JSON.
-const bodyField = (error, name) => {
+const bodyField = (error: RequestFailure, name: string): unknown => {
   const data = error?.config?.data;
   if (data instanceof FormData) {
     return data.get(name);
@@ -63,10 +66,10 @@ const bodyField = (error, name) => {
       return undefined;
     }
   }
-  return data?.[name];
+  return (data as Record<string, unknown> | undefined)?.[name];
 };
 
-export const deniedActionKey = (error) => {
+export const deniedActionKey = (error: RequestFailure): string => {
   const path = requestPath(error);
   // One route creates both kinds; the requested type tells which was denied.
   if (path === '/phases/baseimage_create') {
@@ -82,11 +85,12 @@ export const deniedActionKey = (error) => {
 
 // Denied button actions are shown in one modal (PermissionDeniedModal) instead
 // of each page's request alert.
-const listeners = new Set();
+type DeniedListener = (error: RequestFailure) => void;
+const listeners = new Set<DeniedListener>();
 
-export const reportPermissionDenied = (error) => listeners.forEach((listener) => listener(error));
+export const reportPermissionDenied = (error: RequestFailure) => listeners.forEach((listener) => listener(error));
 
-export const subscribePermissionDenied = (listener) => {
+export const subscribePermissionDenied = (listener: DeniedListener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };

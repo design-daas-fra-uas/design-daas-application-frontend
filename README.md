@@ -132,7 +132,7 @@ follow one action through all parts.
   `hooks` and `components`. `admin`, `user` and `auth` never import each other (`monitoring` is shown to admins and
   users, see `src/architecture.test.js`, which also checks that no folder holds more than 12 files);
   `features/monitoring/views/status` has the users' "My resources" page and the admins' "System status" page
-- `src/api` – the shared backend calls; `api/http` has the clients (`client.js`): every request carries an
+- `src/api` – the shared backend calls (TypeScript, with `api/types.ts`; `npm run typecheck`); `api/http` has the clients (`client.js`): every request carries an
   `X-Request-ID`
 - `src/auth` – the session: views and the API client use `auth/authProvider` only (the switch point for another login,
   e.g. Keycloak); `tokenManager` is the local implementation

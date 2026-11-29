@@ -12,6 +12,8 @@ Versioning](https://semver.org/).
 - `views/dashboard/admin/permissions.jsx` (529 lines) is split into 10 files in `features/admin/views/permissions` (largest 102 lines) with a small reducer for the open dialog; 7 new tests for the page and the reducer.
 - The session is reached through `auth/authProvider` only (`getAccessToken`, `getRole`, `login`, `logout`, `refresh`, ...; `setAuthProvider` swaps it, e.g. for Keycloak); `tokenManager` is the local implementation and a lint rule forbids importing it elsewhere.
 
+- `src/api` (without the feature folders' own api files) and `src/auth` are TypeScript, with the types of the Java backend's DTOs in `api/types.ts`; `npm run typecheck` (`tsc --noEmit`, strict) runs in CI. The clients that unwrap the response body are typed as such (`DataClient`). The tests stay JavaScript.
+
 ## [2.0.0]
 
 - **Breaking — backend URLs and client id** come from `REACT_APP_DAAS_API_URL`, `REACT_APP_AUTH_API_URL` and

@@ -1,7 +1,15 @@
 // Single owner of the login session in localStorage: tokens, role, the
 // background refresh and logout. Views must not touch these keys directly.
 import { logoutRequest, refreshAccessToken } from '../api/auth';
+import type { Role, RequestFailure } from '../api/types';
 import { createLogger } from '../utils/logger';
+
+export interface Session {
+  tokenType: string;
+  accessToken: string;
+  refreshToken: string;
+  role: Role;
+}
 
 const log = createLogger('Session');
 
@@ -14,22 +22,23 @@ const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 // Older sessions stored the refresh token as "Bearer <token>"; the token
 // endpoint expects the bare value.
-const stripTokenType = (token) => (token || '').replace(/^\S+\s+(?=\S)/, '');
+const stripTokenType = (token: string | null) => (token || '').replace(/^\S+\s+(?=\S)/, '');
 
 // The access token is stored with its type ("Bearer <token>") because it is
 // sent as-is in the Authorization header.
-export const getAccessToken = () => localStorage.getItem(TOKEN_KEY);
+export const getAccessToken = (): string | null => localStorage.getItem(TOKEN_KEY);
 export const getRefreshToken = () => stripTokenType(localStorage.getItem(REFRESH_TOKEN_KEY));
-export const getRole = () => localStorage.getItem(ROLE_KEY);
+export const getRole = () => localStorage.getItem(ROLE_KEY) as Role | null;
 
-const sessionListeners = new Set();
+type SessionListener = () => void;
+const sessionListeners = new Set<SessionListener>();
 const notifySessionChange = () => sessionListeners.forEach((listener) => listener());
 
 // Lets React code react to login/logout, including changes made in other tabs.
 // Returns an unsubscribe function.
-export const subscribeToSession = (listener) => {
+export const subscribeToSession = (listener: SessionListener) => {
   sessionListeners.add(listener);
-  const onStorage = (event) => {
+  const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === ROLE_KEY) {
       listener();
     }
@@ -42,14 +51,14 @@ export const subscribeToSession = (listener) => {
   };
 };
 
-const storeTokens = ({ tokenType, accessToken, refreshToken }) => {
+const storeTokens = ({ tokenType, accessToken, refreshToken }: Omit<Session, 'role'>) => {
   localStorage.setItem(TOKEN_KEY, `${tokenType} ${accessToken}`);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   localStorage.setItem(TOKEN_TIME_KEY, String(Date.now()));
 };
 
 // Persists a freshly issued login session.
-export const setSession = ({ tokenType, accessToken, refreshToken, role }) => {
+export const setSession = ({ tokenType, accessToken, refreshToken, role }: Session) => {
   storeTokens({ tokenType, accessToken, refreshToken });
   localStorage.setItem(ROLE_KEY, role);
   notifySessionChange();
@@ -62,15 +71,15 @@ export const clearSession = () => {
 
 // Only a rejected refresh token (or a missing session) ends the session;
 // transient network/server errors must not log the user out.
-export const isSessionInvalid = (refreshError) => {
+export const isSessionInvalid = (refreshError?: RequestFailure | null) => {
   const status = refreshError?.response?.status;
   return status === 400 || status === 401 || refreshError?.message === 'No session';
 };
 
 // Exchanges the refresh token for new tokens. Concurrent callers share one
 // request. Resolves to the new Authorization header value.
-let refreshPromise = null;
-export const refreshSession = () => {
+let refreshPromise: Promise<string | null> | null = null;
+export const refreshSession = (): Promise<string | null> => {
   if (!refreshPromise) {
     const refreshToken = getRefreshToken();
     if (!refreshToken || !getRole()) {
@@ -96,7 +105,7 @@ export const refreshSession = () => {
 // when it is missing or the refresh token is rejected. Returns a cleanup function.
 export const scheduleTokenRefresh = () => {
   const intervalId = setInterval(() => {
-    refreshSession().catch((error) => {
+    refreshSession().catch((error: RequestFailure) => {
       if (isSessionInvalid(error)) {
         log.info('Session expired');
         clearSession();

@@ -13,9 +13,23 @@
 //   isSessionInvalid(error)     true when a refresh error means "log in again"
 //   subscribe(listener)         called on login/logout (also from other tabs); returns unsubscribe
 //   startBackgroundRefresh()    keeps the session alive; returns a cleanup function
+import type { RequestFailure, Role } from '../api/types';
 import * as tokenManager from './tokenManager';
+import type { Session } from './tokenManager';
 
-export const localAuthProvider = {
+export interface AuthProvider {
+  getAccessToken(): string | null;
+  getRole(): Role | null;
+  login(session: Session): void;
+  logout(redirectTo?: string): Promise<unknown> | void;
+  clearSession(): void;
+  refresh(): Promise<string | null>;
+  isSessionInvalid(error?: RequestFailure | null): boolean;
+  subscribe(listener: () => void): () => void;
+  startBackgroundRefresh(): () => void;
+}
+
+export const localAuthProvider: AuthProvider = {
   getAccessToken: tokenManager.getAccessToken,
   getRole: tokenManager.getRole,
   login: tokenManager.setSession,
@@ -27,19 +41,19 @@ export const localAuthProvider = {
   startBackgroundRefresh: tokenManager.scheduleTokenRefresh,
 };
 
-let provider = localAuthProvider;
+let provider: AuthProvider = localAuthProvider;
 
 // For another login mechanism, and for tests.
-export const setAuthProvider = (next) => {
+export const setAuthProvider = (next: AuthProvider) => {
   provider = next;
 };
 
 export const getAccessToken = () => provider.getAccessToken();
 export const getRole = () => provider.getRole();
-export const login = (session) => provider.login(session);
-export const logout = (redirectTo) => provider.logout(redirectTo);
+export const login = (session: Session) => provider.login(session);
+export const logout = (redirectTo?: string) => provider.logout(redirectTo);
 export const clearSession = () => provider.clearSession();
 export const refreshSession = () => provider.refresh();
-export const isSessionInvalid = (error) => provider.isSessionInvalid(error);
-export const subscribeToSession = (listener) => provider.subscribe(listener);
+export const isSessionInvalid = (error?: RequestFailure | null) => provider.isSessionInvalid(error);
+export const subscribeToSession = (listener: () => void) => provider.subscribe(listener);
 export const startBackgroundRefresh = () => provider.startBackgroundRefresh();
