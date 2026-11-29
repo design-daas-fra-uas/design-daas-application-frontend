@@ -4,7 +4,7 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 
 import { createLogger } from '../../utils/logger';
-import Combobox from './Combobox';
+import Select, { OBJECT_TEXTS } from '../Select';
 import { initialValues, isVisible, validate } from './fields';
 
 const log = createLogger('ActionForm');
@@ -31,7 +31,29 @@ function useSuggestions(suggest) {
 
 function SuggestInput({ field, id, describedBy }) {
   const { items, status } = useSuggestions(field.suggest);
-  return <Combobox id={id} name={field.name} items={items} status={status} describedBy={describedBy} />;
+  // An object is listed by its ID, with its name as the second line
+  const options = useMemo(
+    () =>
+      items.map((item) => ({
+        ...item,
+        label: item.value,
+        hint: item.label,
+        icon: 'fa-docker',
+        iconStyle: 'fa-brands',
+      })),
+    [items],
+  );
+  return (
+    <Select
+      id={id}
+      name={field.name}
+      options={options}
+      status={status}
+      texts={OBJECT_TEXTS}
+      describedBy={describedBy}
+      allowCustom
+    />
+  );
 }
 
 function FieldInput({ field, id, setFieldValue }) {

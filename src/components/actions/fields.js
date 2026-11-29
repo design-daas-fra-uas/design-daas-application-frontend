@@ -7,7 +7,7 @@
 // - a non-empty value must match `pattern`, otherwise the i18n key `invalid` is shown;
 // - `suggest()` (text fields) resolves to `{ value, label, badge }` items (badge:
 //   `{ key, values }` of an i18n text) offered in a
-//   searchable list (see Combobox), while typing any other value stays possible;
+//   searchable list (see components/Select, allowCustom), while typing any other value stays possible;
 // - `scale` (number fields) multiplies the value before it is sent, e.g. GiB -> KiB.
 
 export const text = (name, label, options = {}) => ({ type: 'text', name, label, initial: '', ...options });

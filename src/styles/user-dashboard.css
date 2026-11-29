@@ -1,0 +1,161 @@
+/* 5. User dashboard ------------------------------------------------------- */
+
+.page-with-toolbar {
+  padding-bottom: calc(var(--toolbar-height) + 40px);
+}
+
+.usage-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.usage-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.usage-stat-label {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.usage-stat-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.control-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.control-hint {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.search-input {
+  max-width: 420px;
+  margin-bottom: 20px;
+}
+
+/* Application cards wrap into as many columns as fit; long names wrap too. */
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.app-card-name {
+  display: -webkit-box;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 2.7em;
+}
+
+.app-card-icons {
+  display: flex;
+  gap: 14px;
+  color: var(--color-muted);
+}
+
+.app-icon {
+  font-size: 1.35rem;
+  width: 1.5rem;
+  text-align: center;
+}
+
+.app-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.dashboard-toolbar {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-raised);
+}
+
+.toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 1.3rem;
+  color: var(--color-brand);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.toolbar-button:hover,
+.toolbar-button:focus-visible {
+  color: var(--color-background);
+  background-color: var(--color-primary);
+}
+
+/* On phones the toolbar becomes a full-width bar along the bottom. */
+@media (max-width: 575.98px) {
+  .dashboard-toolbar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: space-around;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+
+  .toolbar-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Form, Formik } from 'formik';
 
 import '../i18n';
-import { SearchSelectField } from './SearchSelect';
+import { SelectField } from './Select';
 
 const OPTIONS = [
   { value: '1', label: 'get_quota', hint: 'Returns the limits' },
@@ -16,7 +16,7 @@ const mount = ({ multiple = false, initial = multiple ? [] : '' } = {}) => {
   render(
     <Formik initialValues={{ pick: initial }} onSubmit={onSubmit}>
       <Form>
-        <SearchSelectField name="pick" label="Pick" options={OPTIONS} multiple={multiple} />
+        <SelectField name="pick" label="Pick" options={OPTIONS} multiple={multiple} />
         <button type="submit">Save</button>
       </Form>
     </Formik>,

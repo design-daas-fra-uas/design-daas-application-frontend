@@ -9,7 +9,7 @@ import ConfirmDeleteModal from '../../../components/ConfirmDeleteModal';
 import FormField from '../../../components/FormField';
 import FormModal from '../../../components/FormModal';
 import PageLayout from '../../../components/PageLayout';
-import { SearchSelectField } from '../../../components/SearchSelect';
+import { SelectField } from '../../../components/Select';
 import useResource from '../../../hooks/useResource';
 import { ROUTES } from '../../../routes';
 
@@ -52,7 +52,7 @@ const includesQuery = (query, ...texts) => {
   return !needle || texts.some((text) => text?.toLowerCase().includes(needle));
 };
 
-// Options of the subject and target selects for one rule kind (SearchSelect values are strings).
+// Options of the subject and target selects for one rule kind (Select values are strings).
 const subjectOptions = (data, subject) =>
   subject === 'user'
     ? data.users.map((u) => ({ value: String(u.id), label: u.name, hint: u.email, icon: ICONS.user }))
@@ -351,12 +351,12 @@ function RuleFields({ data }) {
           </option>
         ))}
       </FormField>
-      <SearchSelectField
+      <SelectField
         name="subjectId"
         label={t(subject === 'user' ? 'account' : 'group')}
         options={subjectOptions(data, subject)}
       />
-      <SearchSelectField
+      <SelectField
         name="targetId"
         label={t(target === 'endpoint' ? 'endpoint' : 'endpoint-group')}
         options={targetOptions(data, target)}
@@ -503,7 +503,7 @@ function Permissions() {
                 label={t('description', 'Description')}
                 htmlFor="endpoint-group-description"
               />
-              <SearchSelectField
+              <SelectField
                 name="endpointIds"
                 label={t('endpoints')}
                 options={targetOptions(data, 'endpoint')}

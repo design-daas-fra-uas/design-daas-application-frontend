@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file. The project uses [Semantic
 Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Translations are JSON files (`src/locales/en.json`, `de.json`); English is bundled, German loads when it is first used (own 9.5 kB chunk). `i18n.js` went from 1424 to 38 lines; the keys are unchanged and a test checks both languages have the same keys.
+- `SearchSelect` and `Combobox` are one component, `components/Select.jsx` (`multiple` for chips, `allowCustom` for free text with suggestions); the existing tests pass unchanged.
+- `App.css` (1869 lines) is split into 11 files in `src/styles`, none over 300 lines; the built stylesheet is byte for byte identical. The check for unused classes found none: the classes it flagged are Bootstrap's or built from a variable (`error-state-${tone}`).
+
 ## [2.0.0]
 
 - **Breaking — backend URLs and client id** come from `REACT_APP_DAAS_API_URL`, `REACT_APP_AUTH_API_URL` and

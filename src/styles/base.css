@@ -1,0 +1,228 @@
+/* 2. Base elements -------------------------------------------------------- */
+
+/* Anchors and focused elements scroll clear of the fixed navbar. */
+html {
+  scroll-padding-top: calc(var(--nav-height) + 16px);
+}
+
+/* One clearly visible keyboard focus ring everywhere (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.navbar :focus-visible {
+  outline-color: #fff;
+}
+
+/* Bootstrap replaces the outline with a pale shadow; restore a solid ring. */
+.btn:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.accordion-button:focus-visible,
+.btn-close:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.form-control:focus,
+.form-select:focus {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+/* The tab bar scrolls sideways and would clip an outside ring. */
+.nav-tabs .nav-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.navbar .nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* "Skip to main content": hidden until it gets keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 10px 16px;
+  font-weight: 600;
+  color: var(--color-brand);
+  background-color: var(--color-background);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .link-daas-design:hover > div,
+  .link-daas-design:focus-visible > div {
+    transform: none;
+  }
+}
+
+/* 17px base (from the browser's 16px), so text and controls are not cramped;
+   it still scales with the user's own font size setting. */
+html {
+  font-size: 106.25%;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+p {
+  margin-bottom: 0.75rem;
+}
+
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+h4 {
+  font-size: 1.05rem;
+}
+
+label {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+/* 44px controls: comfortable to read and to hit (WCAG 2.5.8). */
+.btn {
+  min-height: var(--control-height);
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+}
+
+.form-control,
+.form-select,
+.form-check-input {
+  border-color: var(--color-border-strong);
+}
+
+.form-control,
+.form-select {
+  min-height: var(--control-height);
+  /* Bootstrap uses --bs-body-bg (the grey page colour), which made enabled
+     fields look disabled. */
+  background-color: var(--color-background);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--color-page);
+  color: var(--color-muted);
+}
+
+textarea.form-control {
+  min-height: 96px;
+}
+
+/* FormField: label, field, hint and error as one group, spaced from the next. */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group > label {
+  display: block;
+}
+
+.form-hint {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* The submit row sits clear of the last field. */
+form .btn[type='submit'] {
+  margin-top: 6px;
+}
+
+/* Disabled buttons stay readable (0.45 left their text at about 2:1 contrast). */
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.65;
+}
+
+/* Inputs that are not Bootstrap .form-control yet look the same. */
+input[type='text'],
+input[type='password'],
+input[type='search'],
+select {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 8px 12px;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+input[type='text']:focus,
+input[type='password']:focus,
+input[type='search']:focus,
+select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+input[type='text']:disabled {
+  background-color: var(--color-page);
+  color: var(--color-muted);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-primary);
+}

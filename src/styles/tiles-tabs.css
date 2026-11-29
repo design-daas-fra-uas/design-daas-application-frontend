@@ -1,0 +1,109 @@
+/* 4. Components ----------------------------------------------------------- */
+
+/* Tiles: page links (PageLink) and actions (ActionLink). */
+.link-daas-design {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-daas-design > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  padding: 16px 18px;
+  text-align: center;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.link-daas-design:hover > div,
+.link-daas-design:focus-visible > div {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-1px);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration: none;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+#submit,
+.submit-full-width {
+  width: 100%;
+}
+
+/* Tabs: one scrollable line instead of wrapped multi-line labels. */
+/* Tabs wrap onto a second line instead of hiding behind a scrollbar, so every
+   tab stays visible. */
+.nav-tabs {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-bottom: 24px;
+}
+
+.nav-tabs .nav-link {
+  white-space: nowrap;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--color-primary);
+}

@@ -1,0 +1,186 @@
+/* Backend responses: "key  value" rows. */
+.result-record {
+  margin: 0 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.result-entry {
+  display: grid;
+  grid-template-columns: minmax(120px, 30%) minmax(0, 1fr);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.result-entry:last-child {
+  border-bottom: none;
+}
+
+.result-entry > dt,
+.result-entry > dd {
+  margin: 0;
+  padding: 8px 12px;
+  word-break: break-word;
+}
+
+.result-entry > dt {
+  font-weight: 600;
+  background-color: var(--color-page);
+}
+
+.result-entry .result-record {
+  margin: 4px 0;
+}
+
+.result-text {
+  padding: 12px;
+  font-size: 0.875rem;
+  background-color: var(--color-page);
+  border-radius: var(--radius-sm);
+}
+
+/* Admin entity lists (EntityList): name + icon buttons per row. */
+.entity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entity-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.entity-list > li > span:first-child,
+.entity-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Rows with a name, a secondary line and buttons (desktops, desktop groups). */
+.entity-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.entity-name {
+  font-weight: 600;
+}
+
+.entity-meta {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.entity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+  .entity-list > li:has(.entity-actions) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entity-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Plain lists on the desktop and user detail pages. */
+#settingsOverviewUsers ul,
+#settingsOverviewAdmins ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#settingsOverviewUsers ul > li,
+#settingsOverviewAdmins ul > li {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+#updating-user-data ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+#updating-user-data label,
+#updating-user-data input {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+/* Request feedback ("successful" / "failed" plus details) in the middle of the screen. */
+.request-success-alert,
+.request-fail-alert {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1100;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 20px 28px;
+  color: var(--color-background);
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+}
+
+.request-alert-message {
+  margin-top: 6px;
+  font-weight: 400;
+}
+
+.request-success-alert {
+  background-color: var(--color-success);
+}
+
+.request-fail-alert {
+  background-color: var(--color-danger);
+}
+
+/* Modals. */
+.modal-content {
+  border: none;
+  border-radius: var(--radius);
+}
+
+.modal-header,
+.modal-body {
+  padding: 20px 24px;
+}
+
+.modal-body .row {
+  row-gap: 4px;
+}
+
+.modal-body .nav-tabs {
+  margin-bottom: 20px;
+}
+
+.modal-body .btn {
+  width: 100%;
+}
+
+/* Accordions in the expert setup and monitoring pages. */
+.accordion {
+  --bs-accordion-active-bg: var(--color-primary-soft);
+  --bs-accordion-active-color: var(--color-primary);
+  margin-bottom: 20px;
+}
