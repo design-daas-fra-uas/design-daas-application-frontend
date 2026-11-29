@@ -8,6 +8,9 @@ Versioning](https://semver.org/).
 - Translations are JSON files (`src/locales/en.json`, `de.json`); English is bundled, German loads when it is first used (own 9.5 kB chunk). `i18n.js` went from 1424 to 38 lines; the keys are unchanged and a test checks both languages have the same keys.
 - `SearchSelect` and `Combobox` are one component, `components/Select.jsx` (`multiple` for chips, `allowCustom` for free text with suggestions); the existing tests pass unchanged.
 - `App.css` (1869 lines) is split into 11 files in `src/styles`, none over 300 lines; the built stylesheet is byte for byte identical. The check for unused classes found none: the classes it flagged are Bootstrap's or built from a variable (`error-state-${tone}`).
+- Folders by feature: `src/features/{admin,user,auth,monitoring}` with their views, api, hooks and components (116 files moved, imports rewritten); shared UI in `components/{forms,layout,feedback,actions}`, HTTP clients in `api/http`. `src/architecture.test.js` checks that admin, user and auth do not import each other, that shared folders import no feature, and that no folder has more than 12 files.
+- `views/dashboard/admin/permissions.jsx` (529 lines) is split into 10 files in `features/admin/views/permissions` (largest 102 lines) with a small reducer for the open dialog; 7 new tests for the page and the reducer.
+- The session is reached through `auth/authProvider` only (`getAccessToken`, `getRole`, `login`, `logout`, `refresh`, ...; `setAuthProvider` swaps it, e.g. for Keycloak); `tokenManager` is the local implementation and a lint rule forbids importing it elsewhere.
 
 ## [2.0.0]
 

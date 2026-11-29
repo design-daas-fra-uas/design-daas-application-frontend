@@ -1,4 +1,4 @@
-import { daasClient, isDaasSuccess } from './client';
+import { daasClient, isDaasSuccess } from './http/client';
 
 // The DaaS backend answered, but with an error code in the body.
 export class DaasRequestError extends Error {

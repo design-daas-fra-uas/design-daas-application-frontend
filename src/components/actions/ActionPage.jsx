@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import useRequestAlert from '../../hooks/useRequestAlert';
 import { ROUTES } from '../../routes';
-import PageLayout from '../PageLayout';
-import RequestAlert from '../RequestAlert';
+import PageLayout from '../layout/PageLayout';
+import RequestAlert from '../feedback/RequestAlert';
 import ActionPanel from './ActionPanel';
 
 // Tab title: an i18n key, or [key, detailKey] for "Key (Detail)".

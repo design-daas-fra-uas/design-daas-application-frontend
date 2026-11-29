@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 
-import { daasClient, isDaasSuccess } from '../../api/client';
-import { isPermissionDenied, reportPermissionDenied } from '../../api/denied';
-import { describeError, describeResponse } from '../../api/errors';
+import { daasClient, isDaasSuccess } from '../../api/http/client';
+import { isPermissionDenied, reportPermissionDenied } from '../../api/http/denied';
+import { describeError, describeResponse } from '../../api/http/errors';
 import { createLogger } from '../../utils/logger';
 import { toParams } from './fields';
 

@@ -2,9 +2,9 @@ import { Button, Container } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getRole } from '../auth/tokenManager';
-import ErrorState from '../components/ErrorState';
-import Header from '../components/header';
+import { getRole } from '../auth/authProvider';
+import ErrorState from '../components/feedback/ErrorState';
+import Header from '../components/layout/Header';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { ROUTES } from '../routes';
 

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { daasClient } from '../api/client';
-import { isPermissionDenied } from '../api/denied';
+import { daasClient } from '../api/http/client';
+import { isPermissionDenied } from '../api/http/denied';
 import { createLogger } from '../utils/logger';
-import PermissionDenied from './PermissionDenied';
+import PermissionDenied from './feedback/PermissionDenied';
 
 const log = createLogger('ViewerFrame');
 

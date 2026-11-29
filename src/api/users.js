@@ -1,4 +1,4 @@
-import apiClient, { publicClient } from './client';
+import apiClient, { publicClient } from './http/client';
 
 export const getUsers = ({ signal } = {}) => apiClient.get('/users', { signal });
 

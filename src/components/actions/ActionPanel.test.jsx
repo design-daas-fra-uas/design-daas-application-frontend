@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import '../../i18n';
-import { daasClient } from '../../api/client';
+import { daasClient } from '../../api/http/client';
 import ActionPanel from './ActionPanel';
 import { checkbox, required, text } from './fields';
 
-vi.mock('../../api/client', () => ({
+vi.mock('../../api/http/client', () => ({
   daasClient: { post: vi.fn(), get: vi.fn() },
   isDaasSuccess: (response) => response?.status === 200 && response?.data?.response_code === 200,
 }));

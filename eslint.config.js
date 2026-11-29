@@ -33,6 +33,18 @@ export default [
     },
   },
   { files: ['src/utils/logger.js'], rules: { 'no-console': 'off' } },
+  {
+    // The session (tokens, role) is reached through auth/authProvider only, so another login
+    // mechanism can replace the local one
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/auth/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/auth/tokenManager'], message: 'Use auth/authProvider.' }] },
+      ],
+    },
+  },
   { files: ['*.config.js'], languageOptions: { globals: globals.node } },
   {
     files: ['src/**/*.test.{js,jsx}', 'src/setupTests.js'],

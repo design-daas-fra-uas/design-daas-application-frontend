@@ -7,58 +7,58 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import './App.css';
 
 import './i18n';
-import { getRole, scheduleTokenRefresh, subscribeToSession } from './auth/tokenManager';
+import { getRole, startBackgroundRefresh, subscribeToSession } from './auth/authProvider';
 import { ROUTES } from './routes';
-import ErrorBoundary from './components/ErrorBoundary';
-import PermissionDeniedModal from './components/PermissionDeniedModal';
+import ErrorBoundary from './components/feedback/ErrorBoundary';
+import PermissionDeniedModal from './components/feedback/PermissionDeniedModal';
 
-import Login from './views/login';
+import Login from './features/auth/views/login';
 import NotFound from './views/error';
-import Registration from './views/registration';
+import Registration from './features/auth/views/registration';
 
 const Dashboard = lazy(() => import('./views/dashboard/dashboard'));
 
 /* Admin */
-const MainAdmin = lazy(() => import('./views/dashboard/admin/mainAdmin'));
-const Monitoring = lazy(() => import('./views/dashboard/admin/monitoring'));
-const SettingsOverview = lazy(() => import('./views/dashboard/admin/settingsOverview'));
-const SettingsUsers = lazy(() => import('./views/dashboard/admin/settingsUsers'));
-const SettingsUsersDetail = lazy(() => import('./views/dashboard/admin/settingsUsersDetail'));
-const SettingsAdmins = lazy(() => import('./views/dashboard/admin/settingsAdmins'));
-const SettingsAdminsDetails = lazy(() => import('./views/dashboard/admin/settingsAdminsDetails'));
-const SettingsVirtualEnvironment = lazy(() => import('./views/dashboard/admin/settingsVirtualEnvironment'));
-const SettingsNode = lazy(() => import('./views/dashboard/admin/settingsNode'));
-const SettingsInstances = lazy(() => import('./views/dashboard/admin/settingsInstances'));
-const SettingsConnection = lazy(() => import('./views/dashboard/admin/settingsConnection'));
-const SettingsDocker = lazy(() => import('./views/dashboard/admin/settingsDocker'));
-const SettingsPhases = lazy(() => import('./views/dashboard/admin/settingsPhase'));
-const Desktops = lazy(() => import('./views/dashboard/admin/desktops'));
-const DesktopDetail = lazy(() => import('./views/dashboard/admin/desktopDetail'));
-const DesktopGroups = lazy(() => import('./views/dashboard/admin/desktopGroups'));
-const Permissions = lazy(() => import('./views/dashboard/admin/permissions/PermissionsPage'));
-const SettingsAdminAssign = lazy(() => import('./views/dashboard/admin/settingsAdmin'));
-const SettingsApps = lazy(() => import('./views/dashboard/admin/settingsApps'));
-const SettingsFiles = lazy(() => import('./views/dashboard/admin/settingsFiles'));
-const SettingsTasks = lazy(() => import('./views/dashboard/admin/settingsTasks'));
-const Limitation = lazy(() => import('./views/dashboard/admin/limitation'));
-const SystemStatusPage = lazy(() => import('./views/dashboard/status/SystemStatusPage'));
+const MainAdmin = lazy(() => import('./features/admin/views/mainAdmin'));
+const Monitoring = lazy(() => import('./features/admin/views/monitoring'));
+const SettingsOverview = lazy(() => import('./features/admin/views/settings/settingsOverview'));
+const SettingsUsers = lazy(() => import('./features/admin/views/settings/accounts/settingsUsers'));
+const SettingsUsersDetail = lazy(() => import('./features/admin/views/settings/accounts/settingsUsersDetail'));
+const SettingsAdmins = lazy(() => import('./features/admin/views/settings/accounts/settingsAdmins'));
+const SettingsAdminsDetails = lazy(() => import('./features/admin/views/settings/accounts/settingsAdminsDetails'));
+const SettingsVirtualEnvironment = lazy(() => import('./features/admin/views/settings/settingsVirtualEnvironment'));
+const SettingsNode = lazy(() => import('./features/admin/views/settings/settingsNode'));
+const SettingsInstances = lazy(() => import('./features/admin/views/settings/settingsInstances'));
+const SettingsConnection = lazy(() => import('./features/admin/views/settings/settingsConnection'));
+const SettingsDocker = lazy(() => import('./features/admin/views/settings/settingsDocker'));
+const SettingsPhases = lazy(() => import('./features/admin/views/settings/settingsPhase'));
+const Desktops = lazy(() => import('./features/admin/views/desktops/desktops'));
+const DesktopDetail = lazy(() => import('./features/admin/views/desktops/desktopDetail'));
+const DesktopGroups = lazy(() => import('./features/admin/views/desktops/desktopGroups'));
+const Permissions = lazy(() => import('./features/admin/views/permissions/PermissionsPage'));
+const SettingsAdminAssign = lazy(() => import('./features/admin/views/settings/accounts/settingsAdmin'));
+const SettingsApps = lazy(() => import('./features/admin/views/settings/settingsApps'));
+const SettingsFiles = lazy(() => import('./features/admin/views/settings/settingsFiles'));
+const SettingsTasks = lazy(() => import('./features/admin/views/settings/settingsTasks'));
+const Limitation = lazy(() => import('./features/admin/views/limitation'));
+const SystemStatusPage = lazy(() => import('./features/monitoring/views/status/SystemStatusPage'));
 
 /* User */
-const ApplicationRunning = lazy(() => import('./views/dashboard/user/applicationRunning'));
-const EnvironmentRunning = lazy(() => import('./views/dashboard/user/environmentRunning'));
-const ConnectionRunning = lazy(() => import('./views/dashboard/user/connectionRunning'));
-const StartApplication = lazy(() => import('./views/dashboard/user/startApplication'));
-const InstanceRunning = lazy(() => import('./views/dashboard/user/instanceRunning'));
-const SharedRunning = lazy(() => import('./views/dashboard/user/sharedRunning'));
-const ObjectBaseImageSetup = lazy(() => import('./views/dashboard/user/objectBaseImageSetup'));
-const ObjectEnvironmentSetup = lazy(() => import('./views/dashboard/user/objectEnvironmentSetup'));
-const ObjectEnvironmentSetupEdit = lazy(() => import('./views/dashboard/user/objectEnvironmentSetupEdit'));
-const ObjectStartSetup = lazy(() => import('./views/dashboard/user/objectStartSetup'));
-const MonitoringUser = lazy(() => import('./views/dashboard/user/monitoringUser'));
-const QuotaPage = lazy(() => import('./views/dashboard/status/QuotaPage'));
+const ApplicationRunning = lazy(() => import('./features/user/views/running/applicationRunning'));
+const EnvironmentRunning = lazy(() => import('./features/user/views/running/environmentRunning'));
+const ConnectionRunning = lazy(() => import('./features/user/views/running/connectionRunning'));
+const StartApplication = lazy(() => import('./features/user/views/running/startApplication'));
+const InstanceRunning = lazy(() => import('./features/user/views/running/instanceRunning'));
+const SharedRunning = lazy(() => import('./features/user/views/running/sharedRunning'));
+const ObjectBaseImageSetup = lazy(() => import('./features/user/views/setup/objectBaseImageSetup'));
+const ObjectEnvironmentSetup = lazy(() => import('./features/user/views/setup/objectEnvironmentSetup'));
+const ObjectEnvironmentSetupEdit = lazy(() => import('./features/user/views/setup/objectEnvironmentSetupEdit'));
+const ObjectStartSetup = lazy(() => import('./features/user/views/running/objectStartSetup'));
+const MonitoringUser = lazy(() => import('./features/user/views/monitoringUser'));
+const QuotaPage = lazy(() => import('./features/monitoring/views/status/QuotaPage'));
 
 /* Expert */
-const StartEnvironment = lazy(() => import('./views/dashboard/expert/startEnvironment'));
+const StartEnvironment = lazy(() => import('./features/user/views/expert/startEnvironment'));
 
 // Pages shared by the "user" and "admin" roles.
 const RUN_ROUTES = [
@@ -131,7 +131,7 @@ function App() {
 
   // Silent token refresh while logged in. An expired session is cleared, which
   // updates userRole and the route guards redirect to login.
-  useEffect(() => (userRole ? scheduleTokenRefresh() : undefined), [userRole]);
+  useEffect(() => (userRole ? startBackgroundRefresh() : undefined), [userRole]);
 
   return (
     <Router>

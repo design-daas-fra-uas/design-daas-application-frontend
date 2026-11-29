@@ -4,7 +4,7 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 
 import { createLogger } from '../../utils/logger';
-import Select, { OBJECT_TEXTS } from '../Select';
+import Select, { OBJECT_TEXTS } from '../forms/Select';
 import { initialValues, isVisible, validate } from './fields';
 
 const log = createLogger('ActionForm');

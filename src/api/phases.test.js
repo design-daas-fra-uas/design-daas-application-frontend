@@ -1,4 +1,4 @@
-import { daasClient } from './client';
+import { daasClient } from './http/client';
 import {
   DaasRequestError,
   applistParam,
@@ -9,7 +9,7 @@ import {
   withFallback,
 } from './phases';
 
-vi.mock('./client', () => ({
+vi.mock('./http/client', () => ({
   daasClient: { post: vi.fn() },
   isDaasSuccess: (response) => response?.status === 200 && response?.data?.response_code === 200,
 }));

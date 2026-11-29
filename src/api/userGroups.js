@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient from './http/client';
 
 export const getUserGroups = ({ signal } = {}) => apiClient.get('/user_groups', { signal });
 

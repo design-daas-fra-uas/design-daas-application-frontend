@@ -127,13 +127,18 @@ follow one action through all parts.
 
 ## Project layout
 
-- `src/api` – HTTP clients (`client.js`) and backend calls; every request carries an `X-Request-ID`
-  (`requestId.js`) that the DaaS backend and the auth service write into their logs
-- `src/auth` – session and token handling
-- `src/components` – shared UI; `components/actions` renders the config-driven DaaS admin forms
-- `src/hooks` – shared hooks
-- `src/views` – pages (admin pages are lists of actions, see `components/actions/ActionPage.jsx`);
-  `views/dashboard/status` has the users' "My resources" page and the admins' "System status" page
+- `src/features/admin`, `features/user`, `features/auth`, `features/monitoring` – one folder per area, each with its
+  `views` (pages; admin pages are lists of actions, see `components/actions/ActionPage.jsx`) and where needed `api`,
+  `hooks` and `components`. `admin`, `user` and `auth` never import each other (`monitoring` is shown to admins and
+  users, see `src/architecture.test.js`, which also checks that no folder holds more than 12 files);
+  `features/monitoring/views/status` has the users' "My resources" page and the admins' "System status" page
+- `src/api` – the shared backend calls; `api/http` has the clients (`client.js`): every request carries an
+  `X-Request-ID`
+- `src/auth` – the session: views and the API client use `auth/authProvider` only (the switch point for another login,
+  e.g. Keycloak); `tokenManager` is the local implementation
+- `src/components` – shared UI in `forms`, `layout`, `feedback` and `actions` (the config-driven DaaS admin forms)
+- `src/hooks`, `src/utils` – shared hooks and helpers
+- `src/locales` – translations (`en.json`, `de.json`), `src/styles` – the stylesheets
 
 ## Docker
 
