@@ -14,6 +14,8 @@ Versioning](https://semver.org/).
 
 - `src/api` (without the feature folders' own api files) and `src/auth` are TypeScript, with the types of the Java backend's DTOs in `api/types.ts`; `npm run typecheck` (`tsc --noEmit`, strict) runs in CI. The clients that unwrap the response body are typed as such (`DataClient`). The tests stay JavaScript.
 
+- `useResource` (and with it `useDashboardData` and all 17 pages that load data) runs on TanStack Query (`@tanstack/react-query`, one shared client in `src/data/queryClient.js`, no provider needed). Same statuses and same `reload` behaviour: 7 new tests describe them and pass on the old and the new hook. Nothing is cached after a page is left and nothing refetches by itself, as before. `useMonitoring` stays as it is: it loads on demand when a button or an owner id asks for it and keeps its last result, which a mutation would drop.
+
 ## [2.0.0]
 
 - **Breaking — backend URLs and client id** come from `REACT_APP_DAAS_API_URL`, `REACT_APP_AUTH_API_URL` and

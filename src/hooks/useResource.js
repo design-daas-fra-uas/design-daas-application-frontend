@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { isPermissionDenied } from '../api/http/denied';
+import { queryClient } from '../data/queryClient';
 import { createLogger } from '../utils/logger';
 const log = createLogger('useResource');
-
-const LOADING = { data: null, status: 'loading' };
 
 // Loads a resource and tracks its status:
 // 'loading' | 'loaded' | 'error' | 'not-found' | 'denied' (no permission, the
@@ -14,71 +14,68 @@ const LOADING = { data: null, status: 'loading' };
 // HTTP request is aborted: the loader receives `{ signal }`.
 // `reload({ silent: true })` refetches without switching back to 'loading'.
 // `reload` never throws; it resolves to true on success and false otherwise.
+// TanStack Query does the fetching; the status names are this app's.
 export default function useResource(loader, deps = []) {
-  const [state, setState] = useState(LOADING);
-  const requestIdRef = useRef(0);
-  const controllerRef = useRef(null);
+  // One query per use of the hook: pages do not share or keep each other's data.
+  const queryId = useId();
   // The loader is usually an inline closure over `deps`; keeping the latest one
-  // in a ref lets `reload` stay stable while always calling the current loader.
+  // in a ref lets the query function stay the same while calling the current loader.
   const loaderRef = useRef(loader);
   useLayoutEffect(() => {
     loaderRef.current = loader;
   });
+  const [reloading, setReloading] = useState(false);
 
-  // Fetches without touching the status first; stale results are dropped.
-  const load = useCallback(async () => {
-    const id = ++requestIdRef.current;
-    controllerRef.current?.abort();
-    const { signal } = (controllerRef.current = new AbortController());
-
-    try {
-      const data = await loaderRef.current({ signal });
-      if (id !== requestIdRef.current) {
-        return false;
-      }
-      setState({ data, status: data == null ? 'not-found' : 'loaded' });
-      return data != null;
-    } catch (error) {
-      if (id !== requestIdRef.current) {
-        return false;
-      }
-      log.error('reload', error);
-      const notFound = error?.response?.status === 404;
-      const denied = isPermissionDenied(error);
-      setState((previous) => ({
-        data: notFound ? null : previous.data,
-        status: notFound ? 'not-found' : denied ? 'denied' : 'error',
-        error: denied ? error : undefined,
-      }));
-      return false;
-    }
-  }, []);
+  const query = useQuery(
+    {
+      queryKey: ['resource', queryId, ...deps],
+      queryFn: async ({ signal }) => {
+        try {
+          return (await loaderRef.current({ signal })) ?? null;
+        } catch (error) {
+          log.error('reload', error);
+          throw error;
+        }
+      },
+    },
+    queryClient,
+  );
+  const { refetch } = query;
 
   const reload = useCallback(
-    ({ silent = false } = {}) => {
+    async ({ silent = false } = {}) => {
       if (!silent) {
-        setState((previous) => (previous.status === 'loading' ? previous : { ...previous, status: 'loading' }));
+        setReloading(true);
       }
-      return load();
+      try {
+        const result = await refetch();
+        return !result.isError && result.data != null;
+      } finally {
+        setReloading(false);
+      }
     },
-    [load],
+    [refetch],
   );
 
-  // New deps: drop the old data right away (during render, not in the effect).
-  const [loadedDeps, setLoadedDeps] = useState(deps);
-  if (deps.length !== loadedDeps.length || deps.some((dep, index) => !Object.is(dep, loadedDeps[index]))) {
-    setLoadedDeps(deps);
-    setState(LOADING);
+  const { error } = query;
+  const notFound = query.isError && error?.response?.status === 404;
+  const denied = query.isError && !notFound && isPermissionDenied(error);
+
+  let status = 'loaded';
+  if (query.isPending || reloading) {
+    status = 'loading';
+  } else if (notFound) {
+    status = 'not-found';
+  } else if (query.isError) {
+    status = denied ? 'denied' : 'error';
+  } else if (query.data == null) {
+    status = 'not-found';
   }
 
-  useEffect(() => {
-    load();
-    return () => {
-      requestIdRef.current += 1;
-      controllerRef.current?.abort();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `deps` are the caller's loader inputs
-  }, [load, ...deps]);
-
-  return { data: state.data, status: state.status, error: state.error, reload };
+  return {
+    data: notFound ? null : (query.data ?? null),
+    status,
+    error: denied ? error : undefined,
+    reload,
+  };
 }

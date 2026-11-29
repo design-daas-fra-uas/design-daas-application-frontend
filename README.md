@@ -137,7 +137,7 @@ follow one action through all parts.
 - `src/auth` – the session: views and the API client use `auth/authProvider` only (the switch point for another login,
   e.g. Keycloak); `tokenManager` is the local implementation
 - `src/components` – shared UI in `forms`, `layout`, `feedback` and `actions` (the config-driven DaaS admin forms)
-- `src/hooks`, `src/utils` – shared hooks and helpers
+- `src/hooks`, `src/utils`, `src/data` – shared hooks and helpers; `data/queryClient.js` is the one TanStack Query client behind `hooks/useResource`
 - `src/locales` – translations (`en.json`, `de.json`), `src/styles` – the stylesheets
 
 ## Docker
