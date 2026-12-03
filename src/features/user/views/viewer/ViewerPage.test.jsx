@@ -19,10 +19,12 @@ const renderPage = (start) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  daasClient.get.mockResolvedValue({ data: '<html>viewer</html>' });
+  daasClient.get.mockResolvedValue({
+    data: { response_code: 200, response_url: 'https://backend/viewer/page/ticket-1' },
+  });
 });
 
-it('shows a spinner, then loads the viewer page into the frame', async () => {
+it('shows a spinner, then loads the viewer page of a one-time ticket into the frame', async () => {
   let resolve;
   const started = new Promise((r) => (resolve = r));
   renderPage(() => started);
@@ -31,8 +33,13 @@ it('shows a spinner, then loads the viewer page into the frame', async () => {
   await act(async () => resolve('http://viewer/1'));
 
   expect(screen.queryByAltText('Loading...')).not.toBeInTheDocument();
-  expect(daasClient.get).toHaveBeenCalledWith('http://viewer/1', { responseType: 'text' });
-  expect(screen.getByTitle('DESIGN - Desktop viewer')).toHaveAttribute('srcdoc', '<html>viewer</html>');
+  expect(daasClient.get).toHaveBeenCalledWith('http://viewer/1');
+  const frame = screen.getByTitle('DESIGN - Desktop viewer');
+  expect(frame).toHaveAttribute('src', 'https://backend/viewer/page/ticket-1');
+  // Its own origin: the viewer page cannot read this app's localStorage
+  expect(frame).not.toHaveAttribute('srcdoc');
+  expect(frame.getAttribute('sandbox').split(' ')).not.toContain('allow-same-origin');
+  expect(frame.getAttribute('sandbox').split(' ')).toContain('allow-scripts');
 });
 
 it('shows an error when starting fails', async () => {

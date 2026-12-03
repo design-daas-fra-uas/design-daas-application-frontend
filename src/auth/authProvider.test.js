@@ -17,8 +17,9 @@ afterEach(() => {
 
 describe('authProvider', () => {
   it('uses the local token manager by default', () => {
-    login({ tokenType: 'Bearer', accessToken: 'abc', refreshToken: 'r', role: 'admin' });
-    expect(getAccessToken()).toBe('Bearer abc');
+    const accessToken = `h.${btoa(JSON.stringify({ scope: 'admin' }))}.s`;
+    login({ tokenType: 'Bearer', accessToken, refreshToken: 'r' });
+    expect(getAccessToken()).toBe(`Bearer ${accessToken}`);
     expect(getRole()).toBe('admin');
   });
 

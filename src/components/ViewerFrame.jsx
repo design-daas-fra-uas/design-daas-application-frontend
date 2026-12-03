@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 
-import { daasClient } from '../api/http/client';
+import { requestViewerPage } from '../api/viewer';
 import { isPermissionDenied } from '../api/http/denied';
 import { createLogger } from '../utils/logger';
 import PermissionDenied from './feedback/PermissionDenied';
 
 const log = createLogger('ViewerFrame');
 
-// Sandboxed iframe for a remote desktop viewer. The viewer page needs the
-// user's token, so it is fetched here and rendered via `srcDoc`.
+// The viewer page (served by the DaaS backend) holds the token of the desktop connection and runs
+// scripts. It is loaded from its own address with a one-time ticket, and the sandbox does NOT
+// include `allow-same-origin`: the page gets an origin of its own, so it cannot read this app's
+// localStorage (login tokens). `allow-downloads` is for the viewer's file download.
 // `request` is `{ url }`; passing a new object reloads the viewer even for the same URL.
 function ViewerFrame({ request, id = 'viewer-desktop' }) {
-  const [html, setHtml] = useState('');
+  const [pageUrl, setPageUrl] = useState('');
   // Request error when the viewer page itself is not permitted
   const [denied, setDenied] = useState(null);
 
@@ -20,11 +22,10 @@ function ViewerFrame({ request, id = 'viewer-desktop' }) {
       return undefined;
     }
     let active = true;
-    daasClient
-      .get(request.url, { responseType: 'text' })
-      .then((response) => {
+    requestViewerPage(request.url)
+      .then((url) => {
         if (active) {
-          setHtml(response.data);
+          setPageUrl(url);
           setDenied(null);
         }
       })
@@ -47,11 +48,9 @@ function ViewerFrame({ request, id = 'viewer-desktop' }) {
     <iframe
       id={id}
       title="DESIGN - Desktop viewer"
-      // The viewer page (served by the DaaS backend) needs scripts and its own storage.
-      // eslint-disable-next-line @eslint-react/dom-no-unsafe-iframe-sandbox
-      sandbox="allow-scripts allow-same-origin"
+      sandbox="allow-scripts allow-downloads"
       name="sandbox"
-      srcDoc={html}
+      src={pageUrl || undefined}
     />
   );
 }

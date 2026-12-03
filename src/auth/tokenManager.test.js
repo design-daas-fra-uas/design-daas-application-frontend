@@ -6,6 +6,7 @@ import {
   getRole,
   isSessionInvalid,
   logout,
+  roleOfToken,
   refreshSession,
   setSession,
   subscribeToSession,
@@ -16,8 +17,11 @@ vi.mock('../api/auth', () => ({
   logoutRequest: vi.fn(),
 }));
 
-const login = () =>
-  setSession({ tokenType: 'Bearer', accessToken: 'access-1', refreshToken: 'refresh-1', role: 'user' });
+// An access token like the auth service issues: a JWT whose payload has the scope (the role)
+const jwt = (claims) => `header.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.signature`;
+const USER_TOKEN = jwt({ sub: '5', scope: 'user' });
+
+const login = (accessToken = USER_TOKEN) => setSession({ tokenType: 'Bearer', accessToken, refreshToken: 'refresh-1' });
 
 beforeEach(() => {
   localStorage.clear();
@@ -27,9 +31,40 @@ beforeEach(() => {
 describe('session storage', () => {
   it('stores the access token with its type and the refresh token without', () => {
     login();
-    expect(getAccessToken()).toBe('Bearer access-1');
+    expect(getAccessToken()).toBe(`Bearer ${USER_TOKEN}`);
     expect(getRefreshToken()).toBe('refresh-1');
     expect(getRole()).toBe('user');
+  });
+
+  it('reads the role from the access token and stores no role of its own', () => {
+    login(jwt({ scope: 'admin' }));
+    expect(getRole()).toBe('admin');
+    expect(localStorage.getItem('role')).toBeNull();
+  });
+
+  it('has no role without a session, and a token that is not a JWT gives none', () => {
+    expect(getRole()).toBeNull();
+    login('not-a-jwt');
+    expect(getRole()).toBeNull();
+  });
+
+  it('removes the role key that older versions stored', () => {
+    localStorage.setItem('role', 'admin');
+    login();
+    expect(localStorage.getItem('role')).toBeNull();
+  });
+
+  it('reads the role of a token whose payload needs padding or url-safe characters', () => {
+    expect(
+      roleOfToken(
+        `Bearer h.${btoa(JSON.stringify({ scope: 'user', n: '??>>' }))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '')}.s`,
+      ),
+    ).toBe('user');
+    expect(roleOfToken(null)).toBeNull();
+    expect(roleOfToken(`h.${btoa('{"scope":"other"}')}.s`)).toBeNull();
   });
 
   it('reads refresh tokens stored with a type by older versions', () => {
@@ -103,7 +138,7 @@ describe('logout', () => {
 
     await logout('/');
 
-    expect(logoutRequest).toHaveBeenCalledWith({ accessToken: 'Bearer access-1', refreshToken: 'refresh-1' });
+    expect(logoutRequest).toHaveBeenCalledWith({ accessToken: `Bearer ${USER_TOKEN}`, refreshToken: 'refresh-1' });
     expect(localStorage.length).toBe(0);
     expect(window.location.href).toBe('/');
   });

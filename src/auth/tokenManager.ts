@@ -1,5 +1,5 @@
-// Single owner of the login session in localStorage: tokens, role, the
-// background refresh and logout. Views must not touch these keys directly.
+// Single owner of the login session in localStorage: the tokens, the
+// background refresh and logout. The role is not stored: it is read from the access token. Views must not touch these keys directly.
 import { logoutRequest, refreshAccessToken } from '../api/auth';
 import type { Role, RequestFailure } from '../api/types';
 import { createLogger } from '../utils/logger';
@@ -8,7 +8,6 @@ export interface Session {
   tokenType: string;
   accessToken: string;
   refreshToken: string;
-  role: Role;
 }
 
 const log = createLogger('Session');
@@ -16,7 +15,8 @@ const log = createLogger('Session');
 const TOKEN_KEY = 'userToken';
 const REFRESH_TOKEN_KEY = 'userRefreshToken';
 const TOKEN_TIME_KEY = 'userTimeToken';
-const ROLE_KEY = 'role';
+// Written by older versions, which kept the role next to the tokens; removed on logout.
+const LEGACY_ROLE_KEY = 'role';
 
 const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -28,7 +28,23 @@ const stripTokenType = (token: string | null) => (token || '').replace(/^\S+\s+(
 // sent as-is in the Authorization header.
 export const getAccessToken = (): string | null => localStorage.getItem(TOKEN_KEY);
 export const getRefreshToken = () => stripTokenType(localStorage.getItem(REFRESH_TOKEN_KEY));
-export const getRole = () => localStorage.getItem(ROLE_KEY) as Role | null;
+
+// The role is the `scope` claim of the access token (the auth service gives each user one role).
+// Only the screens use it, to show the right menus; the backend decides what is allowed.
+export const roleOfToken = (token: string | null): Role | null => {
+  const payload = (token ?? '').replace(/^\S+\s+(?=\S)/, '').split('.')[1];
+  if (!payload) return null;
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+    const scopes = String(claims.scope ?? '').split(' ');
+    if (scopes.includes('admin')) return 'admin';
+    return scopes.includes('user') ? 'user' : null;
+  } catch {
+    return null;
+  }
+};
+export const getRole = (): Role | null => roleOfToken(getAccessToken());
 
 type SessionListener = () => void;
 const sessionListeners = new Set<SessionListener>();
@@ -39,7 +55,7 @@ const notifySessionChange = () => sessionListeners.forEach((listener) => listene
 export const subscribeToSession = (listener: SessionListener) => {
   sessionListeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === ROLE_KEY) {
+    if (event.key === null || event.key === TOKEN_KEY) {
       listener();
     }
   };
@@ -51,21 +67,21 @@ export const subscribeToSession = (listener: SessionListener) => {
   };
 };
 
-const storeTokens = ({ tokenType, accessToken, refreshToken }: Omit<Session, 'role'>) => {
+const storeTokens = ({ tokenType, accessToken, refreshToken }: Session) => {
   localStorage.setItem(TOKEN_KEY, `${tokenType} ${accessToken}`);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   localStorage.setItem(TOKEN_TIME_KEY, String(Date.now()));
 };
 
 // Persists a freshly issued login session.
-export const setSession = ({ tokenType, accessToken, refreshToken, role }: Session) => {
-  storeTokens({ tokenType, accessToken, refreshToken });
-  localStorage.setItem(ROLE_KEY, role);
+export const setSession = (session: Session) => {
+  storeTokens(session);
+  localStorage.removeItem(LEGACY_ROLE_KEY);
   notifySessionChange();
 };
 
 export const clearSession = () => {
-  [REFRESH_TOKEN_KEY, TOKEN_KEY, TOKEN_TIME_KEY, ROLE_KEY].forEach((key) => localStorage.removeItem(key));
+  [REFRESH_TOKEN_KEY, TOKEN_KEY, TOKEN_TIME_KEY, LEGACY_ROLE_KEY].forEach((key) => localStorage.removeItem(key));
   notifySessionChange();
 };
 
@@ -82,7 +98,7 @@ let refreshPromise: Promise<string | null> | null = null;
 export const refreshSession = (): Promise<string | null> => {
   if (!refreshPromise) {
     const refreshToken = getRefreshToken();
-    if (!refreshToken || !getRole()) {
+    if (!refreshToken || !getAccessToken()) {
       return Promise.reject(new Error('No session'));
     }
     refreshPromise = refreshAccessToken({ refreshToken })

@@ -33,7 +33,7 @@ it('shows each limit next to the usage', async () => {
   renderPage();
 
   expect(await screen.findByText('Virtual machines')).toBeInTheDocument();
-  expect(screen.getByText('Default limits for all users (limits.toml).')).toBeInTheDocument();
+  expect(screen.getByText('Default limits for all users: a share of the server.')).toBeInTheDocument();
   expect(screen.getByLabelText('Virtual machines 50 %')).toBeInTheDocument();
   expect(screen.getByText('1.0 GiB')).toBeInTheDocument();
   expect(screen.getByText(/\/ 4\.0 GiB/)).toBeInTheDocument();
