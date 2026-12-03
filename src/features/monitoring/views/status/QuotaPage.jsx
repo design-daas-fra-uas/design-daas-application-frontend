@@ -53,7 +53,7 @@ function QuotaCard({ item }) {
   );
 }
 
-// The user's resource limits (limits.toml or their own entry) next to what they use right
+// The user's resource limits (own entry, none for an admin, or the default share of the server) next to what they use right
 // now, computed like the backend's check before an object or instance is started.
 function QuotaPage() {
   const { t } = useTranslation();
