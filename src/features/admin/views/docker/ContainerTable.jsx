@@ -83,8 +83,7 @@ function ContainerTable() {
                             type="button"
                             className="icon-button"
                             aria-label={`${t('docker-logs')} ${row.name}`}
-                            title={row.instance.environment ? t('docker-logs-no-environment') : t('docker-logs')}
-                            disabled={Boolean(row.instance.environment)}
+                            title={t('docker-logs')}
                             onClick={() => setLogsOf(row)}
                           >
                             <i className="fa-solid fa-file-lines" aria-hidden="true" />

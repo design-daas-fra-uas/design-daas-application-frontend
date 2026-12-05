@@ -139,7 +139,6 @@
   "docker-running": "Läuft",
   "docker-stop": "Stoppen",
   "docker-logs": "Protokoll",
-  "docker-logs-no-environment": "Protokolle von Umgebungen sind noch nicht verfügbar",
   "docker-stop-title": "Desktop stoppen",
   "docker-stop-confirm": "Den Desktop „{{name}}“ stoppen? Nicht gespeicherte Arbeit geht verloren.",
   "docker-stop-instance-confirm": "Die Instanz „{{id_instance}}“ stoppen? Nicht gespeicherte Arbeit geht verloren.",

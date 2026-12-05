@@ -139,7 +139,6 @@
   "docker-running": "Running",
   "docker-stop": "Stop",
   "docker-logs": "Logs",
-  "docker-logs-no-environment": "Logs of environments are not available yet",
   "docker-stop-title": "Stop desktop",
   "docker-stop-confirm": "Stop the desktop \"{{name}}\"? Unsaved work in it is lost.",
   "docker-stop-instance-confirm": "Stop the instance \"{{id_instance}}\"? Unsaved work in it is lost.",

@@ -6,8 +6,8 @@ import ResultView from '../../../../components/actions/ResultView';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
 import useResource from '../../../../hooks/useResource';
 
-function Logs({ idObject }) {
-  const { data, status, reload } = useResource(() => getContainerLogs(idObject), [idObject]);
+function Logs({ idInstance }) {
+  const { data, status, reload } = useResource(() => getContainerLogs(idInstance), [idInstance]);
   return (
     <AsyncContent status={status} onRetry={reload}>
       {() => <ResultView data={data} />}
@@ -25,7 +25,7 @@ function ContainerLogsModal({ row, onHide }) {
           {t('docker-logs')}: {row?.name}
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body>{row && <Logs idObject={row.instance.id_object} />}</Modal.Body>
+      <Modal.Body>{row && <Logs idInstance={row.instance.id} />}</Modal.Body>
     </Modal>
   );
 }

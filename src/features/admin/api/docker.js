@@ -38,9 +38,9 @@ export const pruneImages = () => fetchDocker('/container/image_prune');
 // Stops the desktop of an instance and removes its container.
 export const stopContainer = (idInstance) => fetchDocker('/container/container_stop', { id_instance: idInstance });
 
-// The log of the container of an object (its base image, not an environment).
-export const getContainerLogs = (idObject) =>
-  daasClient.post('/container/container_logs', { id: idObject }).then((response) => {
+// The log of the container of a running instance.
+export const getContainerLogs = (idInstance) =>
+  daasClient.post('/container/container_logs', { id_instance: idInstance }).then((response) => {
     if (!isDaasSuccess(response)) {
       throw new DaasRequestError('/container/container_logs', response);
     }

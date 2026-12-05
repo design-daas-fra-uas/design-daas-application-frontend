@@ -123,6 +123,9 @@ const suggestInstances = () =>
       .map(({ name, instance }) => ({ value: instance.id, label: name, badge: { key: 'docker-running' } })),
   );
 
+const instance = () =>
+  required(text('id_instance', 'vm-id-instance', { hint: 'docker-instance-id-hint', suggest: suggestInstances }));
+
 const CONTAINER_ACTIONS = [
   {
     key: 'docker-container-start',
@@ -136,17 +139,14 @@ const CONTAINER_ACTIONS = [
     key: 'docker-container-stop',
     title: 'vm-docker-container-stop',
     endpoint: '/container/container_stop',
-    fields: [
-      required(text('id_instance', 'vm-id-instance', { hint: 'docker-instance-id-hint', suggest: suggestInstances })),
-      checkbox('kill', 'vm-kill'),
-    ],
+    fields: [instance(), checkbox('kill', 'vm-kill')],
     confirm: { title: 'docker-stop-title', message: 'docker-stop-instance-confirm', label: 'docker-stop' },
   },
   {
     key: 'docker-container-log',
     title: 'vm-docker-container-log',
     endpoint: '/container/container_logs',
-    fields: [id()],
+    fields: [instance()],
     result: 'log',
   },
 ];

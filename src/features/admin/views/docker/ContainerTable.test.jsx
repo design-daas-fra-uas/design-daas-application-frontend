@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import '../../../../i18n';
-import { getContainers, stopContainer } from '../../api/docker';
+import { getContainerLogs, getContainers, stopContainer } from '../../api/docker';
 import ContainerTable from './ContainerTable';
 
 vi.mock('../../api/docker', () => ({ getContainers: vi.fn(), stopContainer: vi.fn(), getContainerLogs: vi.fn() }));
@@ -41,4 +41,14 @@ it('stops a desktop only after a yes', async () => {
   await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Stop' }));
 
   expect(stopContainer).toHaveBeenCalledWith('i1');
+});
+
+it('reads the log of the instance', async () => {
+  getContainerLogs.mockResolvedValue('hello');
+  render(<ContainerTable />);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Logs daas.contx11' }));
+
+  expect(await screen.findByText(/hello/)).toBeInTheDocument();
+  expect(getContainerLogs).toHaveBeenCalledWith('i1');
 });
