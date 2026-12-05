@@ -38,6 +38,7 @@
   "delete-user-confirm": "Den Benutzer „{{name}}“ löschen? Zuerst werden seine VMs, Container, Umgebungen und Dateien gelöscht, dann das Konto. Er erhält eine E-Mail, dass sein Konto gelöscht wurde. Das kann nicht rückgängig gemacht werden.",
   "delete-admin": "Administrator löschen",
   "delete-admin-confirm": "Den Administrator „{{name}}“ löschen? Zuerst werden seine VMs, Container, Umgebungen und Dateien gelöscht, dann das Konto. Er erhält eine E-Mail, dass sein Konto gelöscht wurde. Das kann nicht rückgängig gemacht werden.",
+  "delete-own-account-hint": "Das eigene Konto kann nicht gelöscht werden.",
   "delete-group": "Gruppe löschen",
   "delete-group-confirm": "Die Gruppe „{{name}}“ löschen? Ihre Mitglieder bleiben erhalten. Das kann nicht rückgängig gemacht werden.",
   "delete-confirm": "„{{name}}“ löschen? Das kann nicht rückgängig gemacht werden.",

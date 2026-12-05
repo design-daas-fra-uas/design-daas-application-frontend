@@ -38,6 +38,7 @@
   "delete-user-confirm": "Delete the user \"{{name}}\"? Their VMs, containers, environments and files are deleted first, then the account. They get an e-mail that their account was deleted. This cannot be undone.",
   "delete-admin": "Delete administrator",
   "delete-admin-confirm": "Delete the administrator \"{{name}}\"? Their VMs, containers, environments and files are deleted first, then the account. They get an e-mail that their account was deleted. This cannot be undone.",
+  "delete-own-account-hint": "You cannot delete your own account.",
   "delete-group": "Delete group",
   "delete-group-confirm": "Delete the group \"{{name}}\"? Its members are kept. This cannot be undone.",
   "delete-confirm": "Delete \"{{name}}\"? This cannot be undone.",

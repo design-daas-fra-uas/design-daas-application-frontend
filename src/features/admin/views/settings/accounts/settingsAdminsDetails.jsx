@@ -10,6 +10,7 @@ import useResource from '../../../../../hooks/useResource';
 import { ROUTES } from '../../../../../routes';
 
 import { getAdmin, deleteAdmin } from '../../../../../api/admins';
+import { getSession } from '../../../../../api/http/session';
 import { deleteUserData } from '../../../api/daasAdmin';
 
 function SettingsAdminsDetails() {
@@ -17,7 +18,15 @@ function SettingsAdminsDetails() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { data: admin, status, reload } = useResource(({ signal }) => getAdmin(id, { signal }), [id]);
+  const { data, status, reload } = useResource(
+    async ({ signal }) => {
+      const [admin, session] = await Promise.all([getAdmin(id, { signal }), getSession()]);
+      // Your own account cannot be deleted. The last admin can only be yourself.
+      return admin && { admin, isSelf: admin.id === session.user_id };
+    },
+    [id],
+  );
+  const admin = data?.admin;
 
   return (
     <PageLayout backTo={ROUTES.admin.admins} id="settingsOverviewAdmins" title={t('user-management')}>
@@ -45,9 +54,13 @@ function SettingsAdminsDetails() {
                   </ul>
                 </Col>
                 <Col xs={12} sm={6} className="text-sm-end">
-                  <Button type="button" variant="danger" onClick={() => setDeleteOpen(true)}>
-                    {t('delete')}
-                  </Button>
+                  {data.isSelf ? (
+                    <p>{t('delete-own-account-hint')}</p>
+                  ) : (
+                    <Button type="button" variant="danger" onClick={() => setDeleteOpen(true)}>
+                      {t('delete')}
+                    </Button>
+                  )}
                 </Col>
                 {/* The backend refuses to delete the caller's own account or the last admin (409). */}
                 <ConfirmDeleteModal
