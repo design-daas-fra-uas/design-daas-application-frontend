@@ -23,7 +23,7 @@ it('shows what would go and removes nothing before a yes', async () => {
   expect(pruneImages).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Delete unused images' }));
 
-  expect(await screen.findByRole('status')).toHaveTextContent('Removed: 2');
+  expect(await screen.findByRole('status')).toHaveTextContent('Removed images: 2');
 });
 
 it('offers no delete when there is nothing', async () => {
