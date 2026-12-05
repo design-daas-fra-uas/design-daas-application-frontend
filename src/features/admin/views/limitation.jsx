@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Table } from 'react-bootstrap';
+import { Badge, Button, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 
 import { getAdmins } from '../../../api/admins';
@@ -57,7 +57,7 @@ function LimitCard({ title, hint, limit }) {
 }
 
 // Per-user resource limits: who may start how many VMs and containers, with how much
-// CPU, memory and disk. Users without their own entry get the default limit.
+// CPU, memory and disk. Users without their own entry are listed with the default limit.
 function Limitation() {
   const { t } = useTranslation();
   const { data, status, reload } = useResource(loadLimitPage);
@@ -65,19 +65,26 @@ function Limitation() {
   const [removing, setRemoving] = useState(null);
 
   const accountsById = useMemo(() => new Map((data?.accounts ?? []).map((account) => [account.id, account])), [data]);
-  // Known accounts first (by name), then entries whose account no longer exists.
-  const rows = useMemo(
-    () =>
-      (data?.limits ?? [])
-        .map((limit) => ({ limit, account: accountsById.get(limit.id_owner) }))
-        .sort((a, b) => {
-          if (Boolean(a.account) !== Boolean(b.account)) {
-            return a.account ? -1 : 1;
-          }
-          return (a.account?.name ?? '').localeCompare(b.account?.name ?? '') || a.limit.id_owner - b.limit.id_owner;
-        }),
-    [data, accountsById],
-  );
+  // Every user has a row: their own limit, else the default. Entries that belong to no user
+  // (an admin or a deleted account) follow, so they can still be removed.
+  const rows = useMemo(() => {
+    const own = new Map((data?.limits ?? []).map((limit) => [limit.id_owner, limit]));
+    const users = (data?.users ?? []).map((user) => ({
+      account: user,
+      limit: own.get(user.id) ?? { ...data.fallback, id_owner: user.id },
+      isDefault: !own.has(user.id),
+    }));
+    const userIds = new Set(users.map((row) => row.account.id));
+    const others = [...own.values()]
+      .filter((limit) => !userIds.has(limit.id_owner))
+      .map((limit) => ({ limit, account: accountsById.get(limit.id_owner), isDefault: false }));
+    return [...users, ...others].sort((a, b) => {
+      if (Boolean(a.account) !== Boolean(b.account)) {
+        return a.account ? -1 : 1;
+      }
+      return (a.account?.name ?? '').localeCompare(b.account?.name ?? '') || a.limit.id_owner - b.limit.id_owner;
+    });
+  }, [data, accountsById]);
   const accountName = (row) => row.account?.name ?? t('limit-unknown-account', { id: row.limit.id_owner });
   const reloadSilently = () => reload({ silent: true });
 
@@ -126,7 +133,14 @@ function Limitation() {
                     {rows.map((row) => (
                       <tr key={row.limit.id_owner} className={row.account ? undefined : 'row-muted'}>
                         <td>
-                          <div className="fw-medium">{accountName(row)}</div>
+                          <div className="fw-medium">
+                            {accountName(row)}
+                            {row.isDefault && (
+                              <Badge bg="secondary" className="ms-2">
+                                {t('limit-default-badge')}
+                              </Badge>
+                            )}
+                          </div>
                           {row.account && <div className="small text-muted">{row.account.email}</div>}
                         </td>
                         {LIMIT_FIELDS.map(({ key, unit }) => (
@@ -151,6 +165,7 @@ function Limitation() {
                             aria-label={`${t('limit-remove')} ${accountName(row)}`}
                             title={t('limit-remove')}
                             onClick={() => setRemoving(row)}
+                            disabled={row.isDefault}
                           >
                             <i className="fa-solid fa-trash" aria-hidden="true" />
                           </button>
