@@ -135,7 +135,7 @@
   "admin-section-content": "Apps und Dateien",
   "show-all": "Alle anzeigen",
   "permissions": "Berechtigungen",
-  "permissions-hint": "Ohne passende Regel wird der Zugriff verweigert. Administratoren sind immer berechtigt, Regeln gibt es daher nur für normale Benutzer. design-daas prüft diese Regeln nur, wenn enable_auth_endpoint = true in config/auth.toml gesetzt ist.",
+  "permissions-hint": "Ohne passende Regel wird der Zugriff verweigert. Administratoren sind immer berechtigt, Regeln gibt es daher nur für normale Benutzer.",
   "endpoints": "Endpunkte",
   "endpoint": "Endpunkt",
   "endpoints-hint": "Nur lesbar. design-daas sendet seine Routen beim Start: neue werden hinzugefügt, entfernte samt ihren Regeln gelöscht.",

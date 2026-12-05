@@ -135,7 +135,7 @@
   "admin-section-content": "Apps and files",
   "show-all": "Show all",
   "permissions": "Permissions",
-  "permissions-hint": "Without a matching rule, access is denied. Admins are always allowed, so rules are only for regular users. design-daas only checks these rules when enable_auth_endpoint = true in config/auth.toml.",
+  "permissions-hint": "Without a matching rule, access is denied. Admins are always allowed, so rules are only for regular users.",
   "endpoints": "Endpoints",
   "endpoint": "Endpoint",
   "endpoints-hint": "Read-only. design-daas sends its routes at startup: new ones are added, removed ones are deleted together with their rules.",
