@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { getContainerObjects } from '../../api/docker';
+import { getContainerObjects, getContainers } from '../../api/docker';
 import ActionPage from '../../../../components/actions/ActionPage';
 import {
   ROOT_IMAGES,
@@ -115,12 +115,20 @@ const IMAGE_ACTIONS = [
   },
 ];
 
+// Running desktops, so that the instance ID of Container stop is picked, not typed
+const suggestInstances = () =>
+  getContainers().then((containers) =>
+    containers
+      .filter((container) => container.instance)
+      .map(({ name, instance }) => ({ value: instance.id, label: name, badge: { key: 'docker-running' } })),
+  );
+
 const CONTAINER_ACTIONS = [
   {
     key: 'docker-container-start',
     title: 'vm-docker-container-start',
     endpoint: '/container/container_start',
-    fields: [id(), text('id_env', 'vm-env'), checkbox('connect', 'vm-connect')],
+    fields: [id(), text('id_env', 'vm-env', { hint: 'docker-env-hint' }), checkbox('connect', 'vm-connect')],
     result: 'viewer',
     connectField: 'connect',
   },
@@ -128,7 +136,10 @@ const CONTAINER_ACTIONS = [
     key: 'docker-container-stop',
     title: 'vm-docker-container-stop',
     endpoint: '/container/container_stop',
-    fields: [required(text('id_instance', 'vm-id-instance')), checkbox('kill', 'vm-kill')],
+    fields: [
+      required(text('id_instance', 'vm-id-instance', { hint: 'docker-instance-id-hint', suggest: suggestInstances })),
+      checkbox('kill', 'vm-kill'),
+    ],
     confirm: { title: 'docker-stop-title', message: 'docker-stop-instance-confirm', label: 'docker-stop' },
   },
   {
