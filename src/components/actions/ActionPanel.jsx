@@ -5,7 +5,8 @@ import LoadingSpinner from '../../assets/animation/loadingspinner.svg';
 import ConfirmDeleteModal from '../feedback/ConfirmDeleteModal';
 import ViewerFrame from '../ViewerFrame';
 import ActionForm from './ActionForm';
-import ResultView from './ResultView';
+import ImageSummary from './results/ImageSummary';
+import ResultView from './results/ResultView';
 import useDaasAction from './useDaasAction';
 
 // The started instance (needed to stop it) and the URL of its viewer, plus the
@@ -49,9 +50,12 @@ function ActionPanel({ action, showRequestAlert, disabled }) {
   let output = null;
   if (pending && action.result === 'viewer') {
     output = <img src={LoadingSpinner} alt={t('loading')} className="loading-spinner" />;
+  } else if (result && action.result === 'viewer') {
+    output = <ViewerResult action={action} result={result} />;
+  } else if (result && action.result === 'image') {
+    output = <ImageSummary attrs={result.data} />;
   } else if (result) {
-    output =
-      action.result === 'viewer' ? <ViewerResult action={action} result={result} /> : <ResultView data={result.data} />;
+    output = <ResultView data={result.data} />;
   }
 
   return (

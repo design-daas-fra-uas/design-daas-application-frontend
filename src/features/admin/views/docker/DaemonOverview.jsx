@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getDaemonInfo } from '../../api/docker';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
-import ResultView from '../../../../components/actions/ResultView';
+import ResultView from '../../../../components/actions/results/ResultView';
 import useResource from '../../../../hooks/useResource';
 import { formatBytes } from '../../../../utils/format';
 

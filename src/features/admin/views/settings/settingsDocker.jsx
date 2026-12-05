@@ -30,7 +30,8 @@ const suggestObjects = () =>
       badge: owner === 0 ? { key: 'docker-object-shared' } : { key: 'docker-object-owner', values: { owner } },
     })),
   );
-const id = () => required(text('id', 'docker-object-id', { hint: 'docker-object-id-hint', suggest: suggestObjects }));
+const id = (hint = 'docker-object-id-hint') =>
+  required(text('id', 'docker-object-id', { hint, suggest: suggestObjects, nameFirst: true }));
 
 // A new object's ID becomes its Docker image tag (daas.<id> in lower case),
 // so it is limited to what a tag allows.
@@ -65,7 +66,7 @@ const IMAGE_ACTIONS = [
     title: 'vm-docker-image-inspect',
     endpoint: '/container/image_inspect',
     fields: [id()],
-    result: 'data',
+    result: 'image',
   },
   {
     key: 'docker-image-create',
@@ -103,7 +104,7 @@ const IMAGE_ACTIONS = [
     key: 'docker-image-delete',
     title: 'vm-docker-image-delete',
     endpoint: '/container/image_delete',
-    fields: [id()],
+    fields: [id('docker-delete-object-hint')],
     confirm: { title: 'docker-delete-image-title', message: 'docker-delete-image-confirm', label: 'delete' },
   },
   {
@@ -112,6 +113,7 @@ const IMAGE_ACTIONS = [
     endpoint: '/container/image_build',
     fields: [id()],
     result: 'log',
+    showLogOnFailure: true,
   },
 ];
 

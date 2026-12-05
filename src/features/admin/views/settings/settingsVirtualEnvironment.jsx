@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { daasClient, isDaasSuccess } from '../../../../api/http/client';
 import ActionPage from '../../../../components/actions/ActionPage';
-import ResultView from '../../../../components/actions/ResultView';
+import ResultView from '../../../../components/actions/results/ResultView';
 import { cephFields, checkbox, required, select, text, viewerFields } from '../../../../components/actions/fields';
 import useResource from '../../../../hooks/useResource';
 

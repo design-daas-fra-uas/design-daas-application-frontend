@@ -2,7 +2,7 @@ import { Modal } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 
 import { getContainerLogs } from '../../api/docker';
-import ResultView from '../../../../components/actions/ResultView';
+import ResultView from '../../../../components/actions/results/ResultView';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
 import useResource from '../../../../hooks/useResource';
 

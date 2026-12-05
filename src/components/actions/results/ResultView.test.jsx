@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import '../../i18n';
+import '../../../i18n';
 import ResultView from './ResultView';
 
 it('shows a placeholder for empty results', () => {

@@ -137,6 +137,8 @@
   "docker-env-hint": "Name einer Umgebung dieses Objekts. Leer: der Basis-Desktop startet.",
   "docker-instance-id-hint": "Die ID der laufenden Sitzung, nicht die Objekt-ID. Einen laufenden Desktop aus der Liste wählen.",
   "docker-running": "Läuft",
+  "docker-delete-object-hint": "Entfernt nur das Image dieses Objekts. Das Objekt selbst bleibt: zum Entfernen „Löschen“ auf der Startseite verwenden.",
+  "docker-image-all-details": "Alle Details",
   "docker-stop": "Stoppen",
   "docker-logs": "Protokoll",
   "docker-stop-title": "Desktop stoppen",

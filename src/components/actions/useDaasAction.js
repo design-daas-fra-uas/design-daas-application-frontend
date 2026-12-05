@@ -11,6 +11,7 @@ const log = createLogger('DaasAction');
 // What a successful response shows under the form, per `action.result`.
 const RESULT = {
   data: (response) => response.data.response_data,
+  image: (response) => response.data.response_data,
   log: (response) => response.data.sys_log,
   viewer: (response) => ({ url: response.data.response_url, idInstance: response.data.id_instance }),
 };
@@ -20,8 +21,9 @@ const RESULT = {
 // `action` fields used here:
 // - `endpoint`: POST path; the body is the visible fields plus the static `params`,
 //   or `body(params, values)` when the request needs a different shape;
-// - `result`: 'data' | 'log' | 'viewer' (what to keep from a successful response);
+// - `result`: 'data' | 'image' | 'log' | 'viewer' (what to keep from a successful response);
 // - `isSuccess(response)`: overrides the usual `response_code === 200` check;
+// - `showLogOnFailure`: a failed request shows its log under the form, not in the alert;
 // - `onSuccess({ values, response })`: runs after a successful request.
 export default function useDaasAction(action, showRequestAlert) {
   const [result, setResult] = useState(null);
@@ -31,12 +33,24 @@ export default function useDaasAction(action, showRequestAlert) {
       const params = { ...action.params, ...toParams(action.fields || [], values) };
       const body = action.body ? action.body(params, values) : params;
       setResult(null);
+      // Shows a long failure log under the form; true when there was one to show
+      const showLog = (response) => {
+        const log = response?.data?.sys_log;
+        if (!action.showLogOnFailure || !log) {
+          return false;
+        }
+        setResult({ data: log, values });
+        showRequestAlert(false, `${action.endpoint}: failed, see the log below`);
+        return true;
+      };
       try {
         const response = await daasClient.post(action.endpoint, body);
         const success = (action.isSuccess || isDaasSuccess)(response);
         if (!success) {
           log.warn(`${action.endpoint} was rejected`, response.data);
-          showRequestAlert(false, `${action.endpoint}: ${describeResponse(response)}`);
+          if (!showLog(response)) {
+            showRequestAlert(false, `${action.endpoint}: ${describeResponse(response)}`);
+          }
           return;
         }
         showRequestAlert(true, action.endpoint);
@@ -48,7 +62,7 @@ export default function useDaasAction(action, showRequestAlert) {
         log.error(`${action.endpoint} failed`, error);
         if (isPermissionDenied(error)) {
           reportPermissionDenied(error);
-        } else {
+        } else if (!showLog(error.response)) {
           showRequestAlert(false, `${action.endpoint}: ${describeError(error)}`);
         }
       }

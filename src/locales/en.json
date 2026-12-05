@@ -137,6 +137,8 @@
   "docker-env-hint": "Name of an environment of this object. Empty: the base desktop starts.",
   "docker-instance-id-hint": "The ID of the running session, not the object ID. Pick a running desktop from the list.",
   "docker-running": "Running",
+  "docker-delete-object-hint": "Removes only the image of this object. The object itself stays: to remove it, use Delete on the home page.",
+  "docker-image-all-details": "All details",
   "docker-stop": "Stop",
   "docker-logs": "Logs",
   "docker-stop-title": "Stop desktop",
