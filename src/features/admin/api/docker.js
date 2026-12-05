@@ -29,6 +29,12 @@ export const toContainerObjects = (entries) =>
     .map((entry) => ({ id: entry.daas_id, name: entry.daas_name, owner: entry.daas_owner }))
     .sort((a, b) => a.id.localeCompare(b.id));
 
+// Images without a tag that no container uses: `{ id, size, created }`.
+export const getUnusedImages = (options) => fetchDocker('/container/image_unused', {}, options);
+
+// Removes them; resolves to `{ removed, freed }` (bytes).
+export const pruneImages = () => fetchDocker('/container/image_prune');
+
 // Stops the desktop of an instance and removes its container.
 export const stopContainer = (idInstance) => fetchDocker('/container/container_stop', { id_instance: idInstance });
 

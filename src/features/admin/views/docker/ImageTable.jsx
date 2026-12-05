@@ -7,6 +7,7 @@ import AsyncContent from '../../../../components/feedback/AsyncContent';
 import useResource from '../../../../hooks/useResource';
 import { formatBytes } from '../../../../utils/format';
 import { formatDate, toImageRows } from './dockerFormat';
+import ImageCleanupModal from './ImageCleanupModal';
 
 // What a developer looks for when opening one image; the raw inspect output is not shown.
 function ImageDetails({ row }) {
@@ -38,6 +39,7 @@ function ImageTable() {
   const { data, status, reload } = useResource(getImages);
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState(null);
+  const [cleaning, setCleaning] = useState(false);
 
   const rows = useMemo(() => toImageRows(data), [data]);
   const visible = rows.filter((row) => row.fullTag.toLowerCase().includes(query.trim().toLowerCase()));
@@ -60,7 +62,16 @@ function ImageTable() {
               <i className="fa-solid fa-arrows-rotate me-2" aria-hidden="true" />
               {t('refresh')}
             </Button>
+            <Button variant="outline-danger" size="sm" onClick={() => setCleaning(true)}>
+              <i className="fa-solid fa-broom me-2" aria-hidden="true" />
+              {t('docker-cleanup')}
+            </Button>
           </div>
+          <ImageCleanupModal
+            show={cleaning}
+            onHide={() => setCleaning(false)}
+            onCleaned={() => reload({ silent: true })}
+          />
           {visible.length === 0 ? (
             <p className="empty-state">{t('no-data-available')}</p>
           ) : (
