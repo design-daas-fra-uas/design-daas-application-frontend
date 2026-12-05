@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import LoadingSpinner from '../../assets/animation/loadingspinner.svg';
+import ConfirmDeleteModal from '../feedback/ConfirmDeleteModal';
 import ViewerFrame from '../ViewerFrame';
 import ActionForm from './ActionForm';
 import ResultView from './ResultView';
@@ -31,7 +32,9 @@ function ActionPanel({ action, showRequestAlert, disabled }) {
   const { result, run } = useDaasAction(action, showRequestAlert);
   const [pending, setPending] = useState(false);
 
-  const submit = async (values) => {
+  const [asking, setAsking] = useState(null); // the values waiting for a "yes"
+
+  const send = async (values) => {
     setPending(true);
     try {
       await run(values);
@@ -39,6 +42,9 @@ function ActionPanel({ action, showRequestAlert, disabled }) {
       setPending(false);
     }
   };
+
+  // `action.confirm` = { title, message, label } (i18n keys): ask before sending
+  const submit = (values) => (action.confirm ? setAsking(values) : send(values));
 
   let output = null;
   if (pending && action.result === 'viewer') {
@@ -58,6 +64,16 @@ function ActionPanel({ action, showRequestAlert, disabled }) {
         disabled={disabled}
       />
       {output && <div className="action-result">{output}</div>}
+      {action.confirm && (
+        <ConfirmDeleteModal
+          show={asking !== null}
+          onHide={() => setAsking(null)}
+          title={t(action.confirm.title)}
+          message={t(action.confirm.message, asking ?? {})}
+          confirmLabel={t(action.confirm.label)}
+          onConfirm={() => send(asking)}
+        />
+      )}
     </>
   );
 }

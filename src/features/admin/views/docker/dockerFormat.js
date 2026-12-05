@@ -50,6 +50,7 @@ export const toContainerRows = (containers) =>
       const tags = c.info_image?.tag;
       return {
         key: c.id_container,
+        instance: c.instance ?? null,
         name: c.name,
         status: c.status,
         image: Array.isArray(tags) ? tags.join(', ') : String(tags ?? ''),

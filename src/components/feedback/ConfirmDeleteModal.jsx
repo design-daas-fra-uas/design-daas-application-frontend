@@ -11,7 +11,7 @@ const log = createLogger('ConfirmDeleteModal');
 // delete fails: the error stays in the modal (a 409 shows the backend's reason,
 // e.g. "The last admin cannot be deleted"; other errors add the reason after the
 // generic text). After success the modal closes and `onDeleted` runs.
-function ConfirmDeleteModal({ show, onHide, title, message, onConfirm, onDeleted }) {
+function ConfirmDeleteModal({ show, onHide, title, message, confirmLabel, onConfirm, onDeleted }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -61,7 +61,7 @@ function ConfirmDeleteModal({ show, onHide, title, message, onConfirm, onDeleted
           {t('no')}
         </Button>
         <Button type="button" variant="danger" onClick={confirm} disabled={busy}>
-          {busy ? t('loading', 'Loading...') : t('delete')}
+          {busy ? t('loading', 'Loading...') : (confirmLabel ?? t('delete'))}
         </Button>
       </Modal.Footer>
     </Modal>

@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { Badge, Button, Form, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 
-import { getContainers } from '../../api/docker';
+import { getContainers, stopContainer } from '../../api/docker';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
+import ConfirmDeleteModal from '../../../../components/feedback/ConfirmDeleteModal';
 import useResource from '../../../../hooks/useResource';
 import { formatBytes } from '../../../../utils/format';
+import ContainerLogsModal from './ContainerLogsModal';
 import { statusVariant, toContainerRows } from './dockerFormat';
 
 const memoryText = ({ memUsed, memLimit }) =>
@@ -17,6 +19,8 @@ function ContainerTable() {
   const [withStats, setWithStats] = useState(false);
   const { data, status, reload } = useResource((options) => getContainers({ ...options, withStats }), [withStats]);
   const rows = useMemo(() => toContainerRows(data), [data]);
+  const [stopping, setStopping] = useState(null); // the row to stop
+  const [logsOf, setLogsOf] = useState(null); // the row whose log is shown
 
   return (
     <AsyncContent status={status} onRetry={reload}>
@@ -48,6 +52,7 @@ function ContainerTable() {
                   <th>{t('docker-id')}</th>
                   {withStats && <th className="text-end">{t('docker-cpu')}</th>}
                   {withStats && <th className="text-end">{t('docker-memory')}</th>}
+                  <th aria-label={t('actions', 'Actions')} />
                 </tr>
               </thead>
               <tbody>
@@ -63,11 +68,47 @@ function ContainerTable() {
                     </td>
                     {withStats && <td className="text-end">{row.cpu == null ? '–' : `${row.cpu} %`}</td>}
                     {withStats && <td className="text-end text-nowrap">{memoryText(row)}</td>}
+                    <td className="text-end text-nowrap">
+                      {/* Only desktops: the services of the system are not managed here */}
+                      {row.instance && (
+                        <>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`${t('docker-logs')} ${row.name}`}
+                            title={row.instance.environment ? t('docker-logs-no-environment') : t('docker-logs')}
+                            disabled={Boolean(row.instance.environment)}
+                            onClick={() => setLogsOf(row)}
+                          >
+                            <i className="fa-solid fa-file-lines" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`${t('docker-stop')} ${row.name}`}
+                            title={t('docker-stop')}
+                            onClick={() => setStopping(row)}
+                          >
+                            <i className="fa-solid fa-stop" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </Table>
           )}
+          <ContainerLogsModal row={logsOf} onHide={() => setLogsOf(null)} />
+          <ConfirmDeleteModal
+            show={stopping !== null}
+            onHide={() => setStopping(null)}
+            title={t('docker-stop-title')}
+            message={t('docker-stop-confirm', { name: stopping?.name })}
+            confirmLabel={t('docker-stop')}
+            onConfirm={() => stopContainer(stopping.instance.id)}
+            onDeleted={() => reload({ silent: true })}
+          />
         </>
       )}
     </AsyncContent>

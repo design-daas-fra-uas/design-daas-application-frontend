@@ -29,6 +29,18 @@ export const toContainerObjects = (entries) =>
     .map((entry) => ({ id: entry.daas_id, name: entry.daas_name, owner: entry.daas_owner }))
     .sort((a, b) => a.id.localeCompare(b.id));
 
+// Stops the desktop of an instance and removes its container.
+export const stopContainer = (idInstance) => fetchDocker('/container/container_stop', { id_instance: idInstance });
+
+// The log of the container of an object (its base image, not an environment).
+export const getContainerLogs = (idObject) =>
+  daasClient.post('/container/container_logs', { id: idObject }).then((response) => {
+    if (!isDaasSuccess(response)) {
+      throw new DaasRequestError('/container/container_logs', response);
+    }
+    return response.data.sys_log;
+  });
+
 // DaaS container objects `{ id, name, owner }` (owner 0 = shared). Every form on the Docker page asks, so one
 // answer is shared for a few seconds.
 const OBJECTS_TTL_MS = 10_000;

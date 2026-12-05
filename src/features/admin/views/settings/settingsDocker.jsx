@@ -99,7 +99,13 @@ const IMAGE_ACTIONS = [
     endpoint: '/container/image_clone',
     fields: [id(), newId('newid', 'docker-new-object-id'), displayName()],
   },
-  { key: 'docker-image-delete', title: 'vm-docker-image-delete', endpoint: '/container/image_delete', fields: [id()] },
+  {
+    key: 'docker-image-delete',
+    title: 'vm-docker-image-delete',
+    endpoint: '/container/image_delete',
+    fields: [id()],
+    confirm: { title: 'docker-delete-image-title', message: 'docker-delete-image-confirm', label: 'delete' },
+  },
   {
     key: 'docker-image-build',
     title: 'vm-docker-image-build',
@@ -123,6 +129,7 @@ const CONTAINER_ACTIONS = [
     title: 'vm-docker-container-stop',
     endpoint: '/container/container_stop',
     fields: [required(text('id_instance', 'vm-id-instance')), checkbox('kill', 'vm-kill')],
+    confirm: { title: 'docker-stop-title', message: 'docker-stop-instance-confirm', label: 'docker-stop' },
   },
   {
     key: 'docker-container-log',
