@@ -22,7 +22,7 @@ const loadLimitPage = async ({ signal }) => {
     getUsers({ signal }),
     getAdmins({ signal }),
   ]);
-  return { ...overview, accounts: [...users, ...admins] };
+  return { ...overview, users, accounts: [...users, ...admins] };
 };
 
 // Value cell: "Unlimited" is shown softer than a real number.
@@ -167,7 +167,8 @@ function Limitation() {
               onHide={() => setEditing(undefined)}
               limit={editing}
               defaults={data.fallback}
-              accounts={data.accounts}
+              // Admins are always unlimited, so a new limit can only be set for a user
+              accounts={editing ? data.accounts : data.users}
               onSaved={reloadSilently}
             />
           </>
