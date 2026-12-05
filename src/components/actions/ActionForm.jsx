@@ -31,17 +31,18 @@ function useSuggestions(suggest) {
 
 function SuggestInput({ field, id, describedBy }) {
   const { items, status } = useSuggestions(field.suggest);
-  // An object is listed by its ID, with its name as the second line
+  // An item is listed by its ID with its name as the second line, or with `field.nameFirst`
+  // the other way round. The field always holds the ID.
   const options = useMemo(
     () =>
       items.map((item) => ({
         ...item,
-        label: item.value,
-        hint: item.label,
+        label: field.nameFirst ? item.label : item.value,
+        hint: field.nameFirst ? item.value : item.label,
         icon: 'fa-docker',
         iconStyle: 'fa-brands',
       })),
-    [items],
+    [items, field.nameFirst],
   );
   return (
     <Select

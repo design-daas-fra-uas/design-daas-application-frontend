@@ -124,7 +124,13 @@ const suggestInstances = () =>
   );
 
 const instance = () =>
-  required(text('id_instance', 'vm-id-instance', { hint: 'docker-instance-id-hint', suggest: suggestInstances }));
+  required(
+    text('id_instance', 'vm-id-instance', {
+      hint: 'docker-instance-id-hint',
+      suggest: suggestInstances,
+      nameFirst: true,
+    }),
+  );
 
 const CONTAINER_ACTIONS = [
   {
