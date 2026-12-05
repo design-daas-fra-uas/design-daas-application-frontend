@@ -125,6 +125,8 @@
   "limit-system-hint": "Was alle Benutzer zusammen auf diesem Host nutzen dürfen.",
   "limit-users-title": "Limits pro Benutzer",
   "limit-users-empty": "Es gibt noch keine Benutzer.",
+  "docker-system": "System",
+  "docker-system-hint": "Ein Dienst dieser Installation, kein Desktop",
   "docker-stop": "Stoppen",
   "docker-logs": "Protokoll",
   "docker-logs-no-environment": "Protokolle von Umgebungen sind noch nicht verfügbar",

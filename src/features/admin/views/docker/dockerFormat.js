@@ -44,6 +44,10 @@ export const cpuPercent = (raw) => {
   return Math.round((cpuDelta / systemDelta) * cpus * 1000) / 10;
 };
 
+// The services of the installation are called daas-… (daas-auth, daas-0-postgres); desktops daas.<object>.
+const isSystem = (container) => !container.instance && container.name.startsWith('daas-');
+
+// Desktops and other containers first, the system's own services last.
 export const toContainerRows = (containers) =>
   (containers ?? [])
     .map((c) => {
@@ -51,6 +55,7 @@ export const toContainerRows = (containers) =>
       return {
         key: c.id_container,
         instance: c.instance ?? null,
+        system: isSystem(c),
         name: c.name,
         status: c.status,
         image: Array.isArray(tags) ? tags.join(', ') : String(tags ?? ''),
@@ -60,7 +65,7 @@ export const toContainerRows = (containers) =>
         memLimit: c.stats_mem?.limit ?? null,
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.system - b.system || a.name.localeCompare(b.name));
 
 // Bootstrap colour of a container status badge.
 export const statusVariant = (status) => {

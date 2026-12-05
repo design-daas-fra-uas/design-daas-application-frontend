@@ -58,7 +58,14 @@ function ContainerTable() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.key}>
-                    <td className="fw-medium">{row.name}</td>
+                    <td className="fw-medium">
+                      {row.name}
+                      {row.system && (
+                        <Badge bg="secondary" className="ms-2" title={t('docker-system-hint')}>
+                          {t('docker-system')}
+                        </Badge>
+                      )}
+                    </td>
                     <td>
                       <Badge bg={statusVariant(row.status)}>{row.status}</Badge>
                     </td>

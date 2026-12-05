@@ -125,6 +125,8 @@
   "limit-system-hint": "What all users together may use on this host.",
   "limit-users-title": "Limits per user",
   "limit-users-empty": "There are no users yet.",
+  "docker-system": "System",
+  "docker-system-hint": "A service of this installation, not a desktop",
   "docker-stop": "Stop",
   "docker-logs": "Logs",
   "docker-logs-no-environment": "Logs of environments are not available yet",

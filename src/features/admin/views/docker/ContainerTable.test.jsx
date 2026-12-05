@@ -25,7 +25,11 @@ it('offers actions for desktops only', async () => {
   render(<ContainerTable />);
 
   const system = await screen.findByRole('row', { name: /daas-auth/ });
+  expect(within(system).getByText('System')).toBeInTheDocument();
   expect(within(system).queryByRole('button')).not.toBeInTheDocument();
+  const rows = screen.getAllByRole('row').map((row) => row.textContent);
+  expect(rows[1]).toContain('daas.contx11');
+  expect(rows[1]).not.toContain('System');
   expect(screen.getByRole('button', { name: 'Stop daas.contx11' })).toBeEnabled();
 });
 
