@@ -6,6 +6,7 @@ import AsyncContent from '../../../../components/feedback/AsyncContent';
 import PageLayout from '../../../../components/layout/PageLayout';
 import RefreshButton from '../../../../components/RefreshButton';
 import useResource from '../../../../hooks/useResource';
+import { getRole } from '../../../../auth/authProvider';
 import { ROUTES } from '../../../../routes';
 import { formatAmount, isUnlimited, usagePercent, usageVariant } from '../../../../utils/format';
 
@@ -63,7 +64,8 @@ function QuotaPage() {
     <PageLayout
       id="quota"
       title={t('quota-title')}
-      backTo={ROUTES.dashboard}
+      // An admin opens this page from the Administration page and goes back there
+      backTo={getRole() === 'admin' ? ROUTES.admin.root : ROUTES.dashboard}
       actions={<RefreshButton inline onClick={() => reload()} />}
     >
       <AsyncContent status={status} error={error} onRetry={reload}>

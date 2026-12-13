@@ -7,7 +7,7 @@ import { required, text } from './fields';
 
 const OBJECTS = [
   { value: 'contwine', label: 'winecontainer', badge: { key: 'docker-object-shared' } },
-  { value: 'contx11', label: 'x11container', badge: { key: 'docker-object-owner', values: { owner: 4 } } },
+  { value: 'contx11', label: 'x11container', badge: { key: 'docker-object-owner', values: { owner: 'Alice' } } },
 ];
 
 const mountForm = (suggest = () => Promise.resolve(OBJECTS)) => {
@@ -27,7 +27,7 @@ it('lists the objects with name and owner badge when focused', async () => {
   const [wine, x11] = screen.getAllByRole('option');
   expect(within(wine).getByText('winecontainer')).toBeInTheDocument();
   expect(within(wine).getByText('Shared')).toBeInTheDocument();
-  expect(within(x11).getByText('User 4')).toBeInTheDocument();
+  expect(within(x11).getByText('Alice')).toBeInTheDocument();
 });
 
 it('filters by ID or name and marks the match', async () => {

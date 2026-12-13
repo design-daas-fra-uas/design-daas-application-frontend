@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { getAdmins } from '../../../../api/admins';
+import { getUsers } from '../../../../api/users';
 import { getContainerObjects, getContainers } from '../../api/docker';
 import ActionPage from '../../../../components/actions/ActionPage';
 import {
@@ -23,13 +25,18 @@ import ImageTable from '../docker/ImageTable';
 // The existing container objects are offered in a searchable list: ID, display name,
 // and whether the object is shared (owner 0) or belongs to a user.
 const suggestObjects = () =>
-  getContainerObjects().then((objects) =>
-    objects.map(({ id: objectId, name, owner }) => ({
+  Promise.all([getContainerObjects(), getUsers(), getAdmins()]).then(([objects, users, admins]) => {
+    const names = new Map([...users, ...admins].map((account) => [account.id, account.name]));
+    return objects.map(({ id: objectId, name, owner }) => ({
       value: objectId,
       label: name,
-      badge: owner === 0 ? { key: 'docker-object-shared' } : { key: 'docker-object-owner', values: { owner } },
-    })),
-  );
+      // 0 is the owner of everything shared; any other number is an account
+      badge:
+        owner === 0
+          ? { key: 'docker-object-shared' }
+          : { key: 'docker-object-owner', values: { owner: names.get(owner) ?? `#${owner}` } },
+    }));
+  });
 const id = (hint = 'docker-object-id-hint') =>
   required(text('id', 'docker-object-id', { hint, suggest: suggestObjects, nameFirst: true }));
 

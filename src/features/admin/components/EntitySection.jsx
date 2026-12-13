@@ -24,6 +24,11 @@ function EntitySection({ title, allLink, items, onSettings, onInfo, limit = 3 })
       ) : (
         <EntityList items={items} limit={limit} onSettings={onSettings} onInfo={onInfo} />
       )}
+      {items.length > limit && (
+        <Link to={allLink} className="small">
+          {t('entity-more', { count: items.length - limit })}
+        </Link>
+      )}
     </>
   );
 }
