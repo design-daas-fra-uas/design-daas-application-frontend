@@ -80,6 +80,8 @@ it('offers to create a typed name, and keeps it next to the picked ones', async 
   await userEvent.type(input, 'brand new');
   expect(optionTexts()).toEqual(['Create “brand new”']);
   await userEvent.keyboard('{Enter}');
+  // Adding a new name closes the list.
+  expect(input).toHaveAttribute('aria-expanded', 'false');
   await userEvent.type(input, 'vm_start');
   await userEvent.keyboard('{Enter}');
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));

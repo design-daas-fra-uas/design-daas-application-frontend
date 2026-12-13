@@ -114,7 +114,11 @@ function Select({
 
   const choose = (option) => {
     if (option.isCreate) {
+      // The name is added: the list closes, so it does not cover the buttons below it
       setTyped('');
+      setSelected([...selected, option.value]);
+      close();
+      return;
     }
     if (!multiple) {
       setSelected([option.value]);
