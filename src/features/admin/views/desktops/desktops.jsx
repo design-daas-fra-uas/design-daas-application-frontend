@@ -7,6 +7,7 @@ import * as Yup from 'yup';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
 import FormField from '../../../../components/forms/FormField';
 import FormModal from '../../../../components/forms/FormModal';
+import { NEW_PREFIX, SelectField } from '../../../../components/forms/Select';
 import PageLayout from '../../../../components/layout/PageLayout';
 import useResource from '../../../../hooks/useResource';
 import { ROUTES } from '../../../../routes';
@@ -15,7 +16,7 @@ import { getDesktops, createDesktop } from '../../api/desktops';
 import { getDesktopGroups } from '../../api/desktopGroups';
 import { namesOf } from './desktopFormat';
 
-const INITIAL_VALUES = { description: '', subDescription: '' };
+const INITIAL_VALUES = { description: '', groups: [] };
 
 function Desktops() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -31,12 +32,12 @@ function Desktops() {
         description: Yup.string()
           .trim()
           .required(t('error-desktop-main-description', 'Desktop main description invalid')),
-        subDescription: Yup.string()
-          .trim()
-          .required(t('error-desktop-sub-description', 'Desktop sub description invalid')),
+        // A group from the list, or the name of a new one: at least one
+        groups: Yup.array().of(Yup.string()).min(1, t('error-desktop-sub-description')),
       }),
     [t],
   );
+  const groupOptions = (groups ?? []).map((group) => ({ value: String(group.id), label: group.description }));
 
   return (
     <PageLayout
@@ -86,8 +87,12 @@ function Desktops() {
         titleId="create-desktop-modal-title"
         initialValues={INITIAL_VALUES}
         validationSchema={validationSchema}
-        onSubmit={({ description, subDescription }) =>
-          createDesktop({ description: description.trim(), subDescription: subDescription.trim() })
+        onSubmit={({ description, groups: chosen }) =>
+          createDesktop({
+            description: description.trim(),
+            newGroups: chosen.filter((v) => v.startsWith(NEW_PREFIX)).map((v) => v.slice(NEW_PREFIX.length)),
+            existingGroupIds: chosen.filter((v) => !v.startsWith(NEW_PREFIX)).map(Number),
+          })
         }
         onSaved={() => {
           reload();
@@ -96,11 +101,15 @@ function Desktops() {
         fullWidthSubmit
       >
         <FormField name="description" label={t('desktop-name')} autoComplete="off" />
-        <FormField
-          name="subDescription"
-          label={t('desktop-new-group')}
-          hint={t('desktop-new-group-hint')}
-          autoComplete="off"
+        <SelectField
+          name="groups"
+          label={t('desktop-groups')}
+          hint={t('desktop-groups-hint')}
+          placeholder={t('desktop-groups-placeholder')}
+          options={groupOptions}
+          multiple
+          creatable
+          status={groups ? 'loaded' : 'loading'}
         />
       </FormModal>
     </PageLayout>

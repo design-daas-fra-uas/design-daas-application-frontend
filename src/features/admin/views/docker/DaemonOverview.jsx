@@ -2,11 +2,12 @@ import { Alert, Button, Collapse } from 'react-bootstrap';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getDaemonInfo } from '../../api/docker';
+import { getDaemonInfo, getImages } from '../../api/docker';
 import AsyncContent from '../../../../components/feedback/AsyncContent';
 import ResultView from '../../../../components/actions/results/ResultView';
 import useResource from '../../../../hooks/useResource';
 import { formatBytes } from '../../../../utils/format';
+import { toImageRows } from './dockerFormat';
 
 // The facts an admin needs from `docker info`; the rest is behind "Show all details".
 const FACTS = [
@@ -22,7 +23,13 @@ const FACTS = [
         stopped: d.ContainersStopped,
       }),
   },
-  { key: 'docker-images', icon: 'fa-solid fa-layer-group', value: (d) => d.Images },
+  {
+    key: 'docker-images',
+    icon: 'fa-solid fa-layer-group',
+    // The daemon counts every layer; the Images tab lists the named images
+    value: (d, named) => named ?? d.Images,
+    detail: (d, t, named) => (named == null ? '' : t('docker-images-layers', { count: d.Images })),
+  },
   { key: 'docker-cpus', icon: 'fa-solid fa-microchip', value: (d) => d.NCPU },
   { key: 'docker-memory', icon: 'fa-solid fa-memory', value: (d) => formatBytes(d.MemTotal) },
   { key: 'docker-os', icon: 'fa-brands fa-linux', value: (d) => d.OperatingSystem, detail: (d) => d.Architecture },
@@ -33,6 +40,9 @@ const FACTS = [
 function DaemonOverview() {
   const { t } = useTranslation();
   const { data, status, reload } = useResource(getDaemonInfo);
+  // Only for the number of named images; the overview works without it
+  const { data: images } = useResource(getImages);
+  const named = images ? toImageRows(images).length : null;
   const [showAll, setShowAll] = useState(false);
 
   return (
@@ -49,8 +59,8 @@ function DaemonOverview() {
                     <i className={icon} aria-hidden="true" />
                     <span>{t(key)}</span>
                   </div>
-                  <div className="stat-card-value stat-card-value-sm">{value(data) ?? '–'}</div>
-                  {detail && <p className="stat-card-note">{detail(data, t)}</p>}
+                  <div className="stat-card-value stat-card-value-sm">{value(data, named) ?? '–'}</div>
+                  {detail && <p className="stat-card-note">{detail(data, t, named)}</p>}
                 </div>
               ))}
             </div>

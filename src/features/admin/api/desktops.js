@@ -6,6 +6,11 @@ export const getDesktop = (id, { signal } = {}) => apiClient.get(`/desktop/${id}
 
 export const deleteDesktop = (id) => apiClient.delete(`/desktop/${id}`);
 
-// The API models the sub description as a single-entry groups list.
-export const createDesktop = ({ description, subDescription }) =>
-  apiClient.post('/desktop', { description, groups: [{ description: subDescription }] });
+// The desktop joins the desktop groups with the ids `existingGroupIds`, and a new group is made
+// for it for every name in `newGroups`.
+export const createDesktop = ({ description, newGroups = [], existingGroupIds = [] }) =>
+  apiClient.post('/desktop', {
+    description,
+    groups: newGroups.map((name) => ({ description: name })),
+    existingGroupIds,
+  });

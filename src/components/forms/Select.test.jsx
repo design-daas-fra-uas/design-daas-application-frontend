@@ -11,12 +11,12 @@ const OPTIONS = [
   { value: '3', label: 'vm_stop', hint: 'Stops a VM' },
 ];
 
-const mount = ({ multiple = false, initial = multiple ? [] : '' } = {}) => {
+const mount = ({ multiple = false, creatable = false, initial = multiple ? [] : '' } = {}) => {
   const onSubmit = vi.fn();
   render(
     <Formik initialValues={{ pick: initial }} onSubmit={onSubmit}>
       <Form>
-        <SelectField name="pick" label="Pick" options={OPTIONS} multiple={multiple} />
+        <SelectField name="pick" label="Pick" options={OPTIONS} multiple={multiple} creatable={creatable} />
         <button type="submit">Save</button>
       </Form>
     </Formik>,
@@ -71,4 +71,28 @@ it('selects several options, all shown ones at once, and removes chips', async (
   await userEvent.click(screen.getByRole('button', { name: 'Remove: vm_start' }));
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(submittedValue(onSubmit)).toEqual(['1', '3']);
+});
+
+it('offers to create a typed name, and keeps it next to the picked ones', async () => {
+  const { onSubmit, input } = mount({ multiple: true, creatable: true });
+
+  await userEvent.click(input);
+  await userEvent.type(input, 'brand new');
+  expect(optionTexts()).toEqual(['Create “brand new”']);
+  await userEvent.keyboard('{Enter}');
+  await userEvent.type(input, 'vm_start');
+  await userEvent.keyboard('{Enter}');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+  expect(submittedValue(onSubmit)).toEqual(['new:brand new', '2']);
+  expect(screen.getByText('brand new (new)')).toBeInTheDocument();
+});
+
+it('does not offer to create a name that is in the list, whatever its case', async () => {
+  const { input } = mount({ multiple: true, creatable: true });
+
+  await userEvent.click(input);
+  await userEvent.type(input, 'VM_STOP');
+
+  expect(optionTexts()).toEqual(['vm_stopStops a VM']);
 });

@@ -18,6 +18,9 @@ export function Highlight({ text, query }) {
   );
 }
 
+// A value of a `creatable` select that is not in the list: the name the user typed.
+export const NEW_PREFIX = 'new:';
+
 const matchesQuery = (option, needle) =>
   !needle || [option.label, option.hint].some((text) => text?.toLowerCase().includes(needle));
 
@@ -46,6 +49,8 @@ export const OBJECT_TEXTS = {
 // iconStyle?, badge? }` with string values (badge: `{ key, values }` for t()).
 //   default     the field holds one of the option values
 //   multiple    the field holds an array of values, shown as removable chips
+//   creatable   with `multiple`: a typed name that is not in the list can be added too, as a value
+//               `new:<name>` (see NEW_PREFIX); the field holds list values and such names
 //   allowCustom the field holds free text, the options only suggest values (any typed value
 //               stays allowed, so an object that is not listed can still be used);
 //               `status` is 'loading' | 'loaded' | 'error', `texts` the wording (OBJECT_TEXTS)
@@ -54,6 +59,7 @@ function Select({
   name,
   options,
   multiple = false,
+  creatable = false,
   allowCustom = false,
   status = 'loaded',
   texts = OPTION_TEXTS,
@@ -78,8 +84,21 @@ function Select({
   // clearing. Otherwise the search text is kept apart from the value.
   const query = allowCustom ? (options.some((option) => option.value === value) ? '' : value) : typed;
   const needle = query.trim().toLowerCase();
-  const visible = useMemo(() => options.filter((option) => matchesQuery(option, needle)), [options, needle]);
-  const labelOf = (v) => options.find((option) => option.value === v)?.label ?? v;
+  const matching = useMemo(() => options.filter((option) => matchesQuery(option, needle)), [options, needle]);
+  // "Create <typed>" closes the list, unless the name is in it already (any case)
+  const typedName = typed.trim();
+  const canCreate =
+    creatable && typedName && !options.some((option) => option.label.toLowerCase() === typedName.toLowerCase());
+  const visible = canCreate
+    ? [
+        ...matching,
+        { value: `${NEW_PREFIX}${typedName}`, label: t('select-create', { name: typedName }), isCreate: true },
+      ]
+    : matching;
+  const labelOf = (v) =>
+    v.startsWith(NEW_PREFIX) && creatable
+      ? t('select-new-chip', { name: v.slice(NEW_PREFIX.length) })
+      : (options.find((option) => option.value === v)?.label ?? v);
   const optionId = (index) => `${listId}-${index}`;
 
   const show = () => {
@@ -94,6 +113,9 @@ function Select({
   const setSelected = (values) => helpers.setValue(multiple ? values : (values[0] ?? ''));
 
   const choose = (option) => {
+    if (option.isCreate) {
+      setTyped('');
+    }
     if (!multiple) {
       setSelected([option.value]);
       close();
@@ -103,7 +125,7 @@ function Select({
       selected.includes(option.value) ? selected.filter((v) => v !== option.value) : [...selected, option.value],
     );
   };
-  const selectAllShown = () => setSelected([...new Set([...selected, ...visible.map((option) => option.value)])]);
+  const selectAllShown = () => setSelected([...new Set([...selected, ...matching.map((option) => option.value)])]);
 
   const move = (step) => {
     if (!open) {
@@ -187,7 +209,7 @@ function Select({
     state = options.length ? t(texts.noMatch, { query: query.trim() }) : t(texts.empty);
   }
 
-  const count = t(texts.count, { count: visible.length, total: options.length });
+  const count = t(texts.count, { count: matching.length, total: options.length });
   const combobox = (
     <div className={`combobox${open ? ' is-open' : ''}`}>
       <i className="fa-solid fa-magnifying-glass combobox-icon" aria-hidden="true" />
@@ -261,7 +283,7 @@ function Select({
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={selectAllShown}
-                  disabled={!visible.length}
+                  disabled={!matching.length}
                 >
                   {t('select-all-shown')}
                 </button>
@@ -370,13 +392,24 @@ function Select({
 }
 
 // Select with a label and the field's error, laid out like FormField.
-export function SelectField({ name, label, ...selectProps }) {
+export function SelectField({ name, label, hint, ...selectProps }) {
   const [, meta] = useField(name);
   const hasError = Boolean(meta.touched && meta.error);
   return (
     <Col xs={12} className="form-group">
       <label htmlFor={name}>{label}</label>
-      <Select id={name} name={name} describedBy={`${name}-error`} invalid={hasError} {...selectProps} />
+      <Select
+        id={name}
+        name={name}
+        describedBy={hint ? `${name}-hint ${name}-error` : `${name}-error`}
+        invalid={hasError}
+        {...selectProps}
+      />
+      {hint && (
+        <div id={`${name}-hint`} className="form-text">
+          {hint}
+        </div>
+      )}
       <div id={`${name}-error`} className="error-text" role={hasError ? 'alert' : undefined}>
         <ErrorMessage name={name} />
       </div>
