@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import '../../../i18n';
@@ -35,4 +35,29 @@ it('sums an inspected image up before the full data', async () => {
 
   expect(await screen.findByText('linux / amd64')).toBeInTheDocument();
   expect(screen.getByText('All details')).toBeInTheDocument();
+});
+
+it('asks before sending, and the form can be submitted again after "No"', async () => {
+  daasClient.post.mockResolvedValue({ data: { response_code: 200 } });
+  render(
+    <ActionPanel
+      action={{
+        key: 'a',
+        endpoint: '/x',
+        fields: [],
+        confirm: { title: 'docker-stop-title', message: 'docker-stop-confirm', label: 'docker-stop' },
+      }}
+      showRequestAlert={vi.fn()}
+    />,
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'No' }));
+  expect(daasClient.post).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Stop' }));
+  expect(daasClient.post).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
 });

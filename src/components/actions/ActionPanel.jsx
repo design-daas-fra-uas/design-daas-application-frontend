@@ -45,7 +45,16 @@ function ActionPanel({ action, showRequestAlert, disabled }) {
   };
 
   // `action.confirm` = { title, message, label } (i18n keys): ask before sending
-  const submit = (values) => (action.confirm ? setAsking(values) : send(values));
+  // Formik keeps the form "submitting" until the handler's promise ends; asking is not a submit
+  // yet, so the form is released at once and stays usable after "No" and after "Yes".
+  const submit = (values, helpers) => {
+    if (action.confirm) {
+      helpers?.setSubmitting(false);
+      setAsking(values);
+      return undefined;
+    }
+    return send(values);
+  };
 
   let output = null;
   if (pending && action.result === 'viewer') {
