@@ -3,21 +3,18 @@
 All notable changes to this project are documented in this file. The project uses [Semantic
 Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.0]
 
-- The desktop viewer is loaded from its own address with a one-time ticket (`src` instead of `srcDoc`) and the iframe sandbox is `allow-scripts allow-downloads`, without `allow-same-origin`: the viewer page can no longer read this app's `localStorage` (login tokens). Needs the backend with `GET /viewer/page/<ticket>`.
-- The role is read from the `scope` claim of the access token instead of a second `localStorage` key (`role`); older sessions' key is removed at the next login or logout.
-- `QuotaPage.test.jsx` expected the old limits text; updated.
-- Translations are JSON files (`src/locales/en.json`, `de.json`); English is bundled, German loads when it is first used (own 9.5 kB chunk). `i18n.js` went from 1424 to 38 lines; the keys are unchanged and a test checks both languages have the same keys.
-- `SearchSelect` and `Combobox` are one component, `components/Select.jsx` (`multiple` for chips, `allowCustom` for free text with suggestions); the existing tests pass unchanged.
-- `App.css` (1869 lines) is split into 11 files in `src/styles`, none over 300 lines; the built stylesheet is byte for byte identical. The check for unused classes found none: the classes it flagged are Bootstrap's or built from a variable (`error-state-${tone}`).
-- Folders by feature: `src/features/{admin,user,auth,monitoring}` with their views, api, hooks and components (116 files moved, imports rewritten); shared UI in `components/{forms,layout,feedback,actions}`, HTTP clients in `api/http`. `src/architecture.test.js` checks that admin, user and auth do not import each other, that shared folders import no feature, and that no folder has more than 12 files.
-- `views/dashboard/admin/permissions.jsx` (529 lines) is split into 10 files in `features/admin/views/permissions` (largest 102 lines) with a small reducer for the open dialog; 7 new tests for the page and the reducer.
-- The session is reached through `auth/authProvider` only (`getAccessToken`, `getRole`, `login`, `logout`, `refresh`, ...; `setAuthProvider` swaps it, e.g. for Keycloak); `tokenManager` is the local implementation and a lint rule forbids importing it elsewhere.
-
-- `src/api` (without the feature folders' own api files) and `src/auth` are TypeScript, with the types of the Java backend's DTOs in `api/types.ts`; `npm run typecheck` (`tsc --noEmit`, strict) runs in CI. The clients that unwrap the response body are typed as such (`DataClient`). The tests stay JavaScript.
-
-- `useResource` (and with it `useDashboardData` and all 17 pages that load data) runs on TanStack Query (`@tanstack/react-query`, one shared client in `src/data/queryClient.js`, no provider needed). Same statuses and same `reload` behaviour: 7 new tests describe them and pass on the old and the new hook. Nothing is cached after a page is left and nothing refetches by itself, as before. `useMonitoring` stays as it is: it loads on demand when a button or an owner id asks for it and keeps its last result, which a mutation would drop.
+- The desktop viewer now loads from its own address with a one-time ticket and can no longer read login tokens. This needs the backend endpoint `GET /viewer/page/<ticket>`
+- Read the role from the access token instead of `localStorage` 
+- Move translations to JSON files (`en.json`, `de.json`). German loads only when it's used
+- Merge `SearchSelect` and `Combobox` into one `Select.jsx` component 
+- Split `App.css` into 11 smaller files in src/styles 
+- Organize folders by feature (admin, user, auth, monitoring). A test checks the architecture rules 
+- Split the permissions page into smaller files and add tests 
+- Access the session only through `auth/authProvider`, so it can be swapped later (e.g. for Keycloak)
+- Convert src/api and src/auth to TypeScript and run a type check in CI
+- Switch data loading (`useResource`) to TanStack Query. Pages behave the same as before
 
 ## [2.0.0]
 
